@@ -454,6 +454,7 @@ th.click{cursor:pointer;text-decoration:underline dotted}
 
 .drepbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-4px 0 12px}.drepbar span{color:var(--muted);font-size:13px;margin-right:4px}
 
+@media (max-width:820px){.bus.occbus{grid-template-columns:1fr!important}}
 .bu.city .cgrid{display:block}.bu.city .cgrid dl{display:grid;grid-template-columns:auto 1fr auto 1fr;column-gap:14px}.bu.city .csplit{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
 .bu.city .csplit{overflow-x:auto}.bu.city .csplit table{width:100%;font-size:12.5px;border-collapse:collapse}.bu.city .csplit th{font-size:11px;color:var(--muted);text-align:left;padding:4px 5px;white-space:nowrap}.bu.city .csplit td{padding:6px 5px;white-space:nowrap}
 .bu.city .csplit td .bar{min-width:90px}
@@ -972,7 +973,58 @@ function csvToObjects(text){
   const h = head.map(x=>x.trim());
   return body.map(r => Object.fromEntries(h.map((k,i)=>[k, r[i] ?? ""])));
 }
-const fixBU = v => (/^\s*cairo\s*$/i.test(String(v??"")) || /^\s*القاهرة\s*$/.test(String(v??""))) ? "New Cairo" : v;
+/* ============================================================
+   CAIRO AS ONE UNIT: New Cairo and Mohandessen are merged into "Cairo" in every tab.
+   Counts and money add up; averages and rates are re-worked from the merged counts.
+   ============================================================ */
+const CAIRO_NAMES = new Set(["new cairo","mohandessen","mohandesin","mohandseen","cairo","cairo area","التجمع","المهندسين","القاهرة"]);
+const toCity = v => CAIRO_NAMES.has(String(v??"").trim().toLowerCase()) ? "Cairo" : v;
+function mergeRows(rows, keyF, rule){            // rule(field) → "sum" | "mean" | ["w", weightField] | "keep"
+  const out=new Map();
+  rows.forEach(r=>{ const k=keyF(r); if(!out.has(k)){ out.set(k,{r:{...r},n:1,acc:{}}); Object.keys(r).forEach(f=>{ const v=r[f]; if(typeof v==="number"){ const ru=rule(f); out.get(k).acc[f]={s:v,c:v!==0||ru==="sum"?1:0,w:Array.isArray(ru)?(+r[ru[1]]||0):0,ws:Array.isArray(ru)?v*(+r[ru[1]]||0):0}; } }); return; }
+    const o=out.get(k); o.n++;
+    Object.keys(r).forEach(f=>{ const v=r[f]; if(typeof v!=="number") return; const ru=rule(f), a=o.acc[f]||(o.acc[f]={s:0,c:0,w:0,ws:0});
+      a.s+=v; if(v!==0) a.c++; if(Array.isArray(ru)){ const w=+r[ru[1]]||0; a.w+=w; a.ws+=v*w; } }); });
+  return [...out.values()].map(o=>{ const r=o.r; if(o.n>1) Object.entries(o.acc).forEach(([f,a])=>{ const ru=rule(f);
+      if (ru==="keep") return;
+      r[f] = ru==="mean" ? (a.c?a.s/a.c:0) : Array.isArray(ru) ? (a.w?a.ws/a.w:(a.c?a.s/a.c:0)) : a.s; }); return r; });
+}
+function cairoMerge(D){
+  const ren=t=>{ (D[t]||[]).forEach(r=>{ if("BU" in r) r.BU=toCity(r.BU); }); };
+  Object.keys(D).forEach(t=>{ if(Array.isArray(D[t]) && D[t].length && typeof D[t][0]==="object" && "BU" in D[t][0]) ren(t); });
+  (D.Leads||[]).forEach(l=>{ if(l.bu && toCity(l.bu)==="Cairo") l.bu="Cairo"; });
+  const sum=()=> "sum";
+  const M=(t,key,rule)=>{ if(D[t]&&D[t].length) D[t]=mergeRows(D[t],key,rule||sum); };
+  M("BU_Channel", r=>[r.Month,r.BU,r.Channel].join("|"), f=>f.startsWith("__")?"keep":"sum");
+  M("Occ_Capacity", r=>[r.BU,r.Level].join("|"));
+  M("Occ_Targets", r=>[r.Month,r.BU].join("|"), f=>/Min_Accepted_Pct|LOS_Target/.test(f)?"mean":"sum");
+  M("Occ_Daily", r=>[r.Date,r.BU].join("|"), f=>f==="LOS_MTD"?["w","ICU"]:"sum");
+  M("Occ_INP", r=>[r.Month,r.BU,r.Channel].join("|"), f=>/Cycle_Progress/.test(f)?"keep":"sum");
+  (D.Occ_INP||[]).forEach(r=>{ if(r.INP_Target_MTD) r.Achievement=r.INP_Actual/r.INP_Target_MTD; });
+  M("Occ_Conversion", r=>[r.Date,r.BU,r.Channel].join("|"));
+  (D.Occ_Conversion||[]).forEach(r=>{ r.ER_Conversion=r.ER_Cases?r.ER_INP/r.ER_Cases:0; r.AMB_Conversion=r.AMB_Cases?r.AMB_INP/r.AMB_Cases:0; r.Assess_Conversion=r.Assess_Cases?r.Assess_INP/r.Assess_Cases:0; });
+  // operational KPIs: counts add up, conversions are re-worked, charges are weighted by cases, the rest (NPS, LOS, rates) are averaged
+  if (D.Ops_KPI && D.Ops_KPI.length){
+    const COUNT=/^(ER_Cases|ER_INP|AMB_Cases|AMB_INP|Occ_.*|Avg_Occupancy|Mortality|Morbidity)$/;
+    const g=new Map(); D.Ops_KPI.forEach(r=>{ const k=[r.Month,r.BU,r.KPI].join("|"); if(!g.has(k)) g.set(k,[]); g.get(k).push(r); });
+    const get=(m,bu,kpi,f="Actual")=>{ const L=g.get([m,bu,kpi].join("|")); return L?L.map(x=>+x[f]||0):[]; };
+    D.Ops_KPI=[...g.values()].map(L=>{ if(L.length===1) return L[0]; const r={...L[0]}, k=r.KPI, sumF=f=>L.reduce((s,x)=>s+(+x[f]||0),0), meanF=f=>{ const v=L.map(x=>+x[f]).filter(x=>!isNaN(x)&&x!==0); return v.length?v.reduce((a,b)=>a+b,0)/v.length:0; };
+      if (COUNT.test(k)){ r.Actual=sumF("Actual"); r.Target=sumF("Target"); }
+      else if (k==="ER_Conversion"||k==="AMB_Conversion"){ const p=k.slice(0,3), cases=get(r.Month,r.BU,p+"_Cases").reduce((a,b)=>a+b,0), inp=get(r.Month,r.BU,p+"_INP").reduce((a,b)=>a+b,0); r.Actual=cases?inp/cases:meanF("Actual"); r.Target=meanF("Target"); }
+      else if (k==="ER_Charge_per_Case"||k==="AMB_Charge_per_Case"){ const p=k.slice(0,3), w=get(r.Month,r.BU,p+"_Cases"); const tw=w.reduce((a,b)=>a+b,0); r.Actual=tw&&w.length===L.length?L.reduce((s,x,i)=>s+(+x.Actual||0)*w[i],0)/tw:meanF("Actual"); r.Target=meanF("Target"); }
+      else { r.Actual=meanF("Actual"); r.Target=meanF("Target"); }
+      return r; });
+  }
+  M("Ops_ER", r=>[r.Month,r.BU].join("|"), f=>/Conv_Benchmark|Target_Charge_per_Request/.test(f)?"mean":"sum");
+  M("Ops_OPD", r=>[r.Month,r.BU,r.Section].join("|"), f=>/Conv_Benchmark|Target_Charge_per_Case/.test(f)?"mean":"sum");
+  M("Ops_LOS", r=>[r.Month,r.BU].join("|"));
+  M("Ops_NTL", r=>[r.Month,r.BU,r.Nurse_Team_Leader].join("|"));
+  M("Ops_Service_Lines", r=>[r.Month,r.BU,r.Section].join("|"));
+  M("Ops_Channel_Summary", r=>[r.Month,r.BU,r.Sales_Channel].join("|"));
+  return D;
+}
+
+const fixBU = v => toCity(v);
 /* a row whose number cells are all empty is a placeholder the team will fill later: skip it */
 const isBlankRow = (r, textSet) => Object.entries(r).every(([k,v]) => !k || textSet.has(k) || /_MTD$|^Cycle_Progress$|^Target$|^Patients_in_Beds$|^Days_in_Care$|_Conversion$|^Achievement$|^Charge_per_Day$|^Services_Check$/.test(k) || v===""||v==null);
 function prep(raw){
@@ -1163,7 +1215,7 @@ function _renderChrome(){
       renderMobile(page, sub.replace("Informative analysis · ","")); return; }
     f = `<label>From<select data-f="iafrom">${opts(hm,state.iafrom)}</select></label><label>To<select data-f="iato">${opts(hm,state.iato)}</select></label>`;
     if (state.page==="ia"){ const mm=iaMonths().slice(1).reverse(); f += `<label>Explain<select data-f="iam">${mm.map(m=>`<option value="${m}" ${m===(state.iam||mm[0])?"selected":""}>${monthLabel(m)}${iaPartial(m)?" (so far)":""} vs ${mShort(iaPrev(m)||prevMonth(m))}</option>`).join("")}</select></label>`; }
-    f += sel("Branch","iareg",["All","Alex","New Cairo","Mohandessen"]);
+    f += sel("Branch","iareg",["All","Alex","Cairo"]);
     sub = `Informative analysis · ${monthLabel(state.iafrom)} – ${monthLabel(state.iato)}${state.iareg!=="All"?" · "+state.iareg:""}`;
     $("#bar").innerHTML = `<h1>${page.label}<small>${sub}</small></h1><div class="filters">${f}<button class="fdone" data-m="fclose">Show results</button></div>`;
     renderMobile(page, sub.replace("Informative analysis · ","")); return;
@@ -1233,7 +1285,7 @@ function _renderChrome(){
   if (state.page==="occ_flow"){
     const cy=occCycles().slice().reverse(); if(!cy.includes(state.ofm)) state.ofm=cy[0];
     f = `<label>Month<select data-f="ofm">${cy.map(x=>`<option value="${x}" ${x===state.ofm?"selected":""}>${monthLabel(x)}</option>`).join("")}</select></label>`;
-    f += sel("Business unit","obu",["All",...["Alex","New Cairo","Mohandessen"].filter(b=>(DB.Occ_Capacity||[]).some(r=>r.BU===b))]);
+    f += sel("Business unit","obu",["All",...["Alex","Cairo"].filter(b=>(DB.Occ_Capacity||[]).some(r=>r.BU===b))]);
     sub = `Occupancy · ${state.ofm?monthLabel(state.ofm):""}${state.obu!=="All"?" · "+state.obu:""}`;
     $("#bar").innerHTML = `<h1>${page.label}<small>${sub}</small></h1><div class="filters">${f}<button class="fdone" data-m="fclose">Show results</button></div>`;
     renderMobile(page, sub.replace("Occupancy · ","")); return;
@@ -1241,7 +1293,7 @@ function _renderChrome(){
   if (state.page.startsWith("occ")){
     const od=occDates().slice().reverse();
     f = `<label>Day<select data-f="odate">${od.map(d=>`<option value="${d}" ${d===state.odate?"selected":""}>${dShort(parseDate(d))} ${parseDate(d).getFullYear()}</option>`).join("")}</select></label>`;
-    f += sel("Business unit","obu",["All",...["Alex","New Cairo","Mohandessen"].filter(b=>(DB.Occ_Capacity||[]).some(r=>r.BU===b))]);
+    f += sel("Business unit","obu",["All",...["Alex","Cairo"].filter(b=>(DB.Occ_Capacity||[]).some(r=>r.BU===b))]);
     if (state.page==="occ_pat"){ f += sel("Care level","olv",["All","ICU General","IMCU General","Ward General","Special Nurse"]); f += sel("Sales channel","och",["All",...sortCh(uniq(DB.Occ_Patients||[],"Sales_Channel"))]); }
     sub = state.odate ? `Occupancy · ${dShort(parseDate(state.odate))} ${parseDate(state.odate).getFullYear()}${state.obu!=="All"?" · "+state.obu:""}` : "Occupancy";
     $("#bar").innerHTML = `<h1>${page.label}<small>${sub}</small></h1><div class="filters">${f}<button class="fdone" data-m="fclose">Show results</button></div>`;
@@ -1936,7 +1988,9 @@ function occSnap(date){
 function buOcc(bu, date){
   const d=(DB.Occ_Daily||[]).find(r=>r.Date===date&&r.BU===bu)||{};
   const month=cycleKey(parseDate(date));
-  const t=(DB.Occ_Targets||[]).find(r=>r.Month===month&&r.BU===bu)||{};
+  // the cycle's own targets; when they are not entered yet (e.g. the first days of a new cycle) the latest earlier month's targets are used
+  const tAll=(DB.Occ_Targets||[]).filter(r=>r.BU===bu&&r.Month<=month).sort((x,y)=>x.Month<y.Month?1:-1);
+  const t=tAll.find(r=>r.Month===month)||tAll[0]||{};
   const capLv=Object.fromEntries(LEVELS.map(([L])=>[L, sum((DB.Occ_Capacity||[]).filter(r=>r.BU===bu&&r.Level===L),"Capacity")]));
   const capacity=Object.values(capLv).reduce((a,b)=>a+b,0);
   const cur={"ICU General":d.ICU||0,"IMCU General":d.IMCU||0,"Ward General":d.Ward||0};
@@ -1957,7 +2011,7 @@ function occEmpty(){ return `<div class="panel empty">No occupancy data yet. Add
 
 function occOverview(){
   const date=state.odate; if(!date) return occEmpty();
-  const bus=uniq((DB.Occ_Daily||[]).filter(r=>r.Date===date),"BU").filter(b=>state.obu==="All"||b===state.obu).sort((a,b)=>["Alex","New Cairo","Mohandessen"].indexOf(a)-["Alex","New Cairo","Mohandessen"].indexOf(b));
+  const bus=uniq((DB.Occ_Daily||[]).filter(r=>r.Date===date),"BU").filter(b=>state.obu==="All"||b===state.obu).sort((a,b)=>["Alex","Cairo"].indexOf(a)-["Alex","Cairo"].indexOf(b));
   const B=bus.map(b=>buOcc(b,date));
   const S=k=>B.reduce((s,x)=>s+(typeof k==="function"?k(x):x[k]),0);
   const cap=S("capacity"), cur=S("current"), avg=S("avg"), tgt=S("target"), mn=S("min"), sn=S("sn");
@@ -1982,7 +2036,7 @@ function occOverview(){
       <div class="sv num"><b class="ach big">${u}</b> <span class="of">/ ${c} beds</span></div>${beds(c,[[u,LV_COLOR[L]]])}</div>`;}).join("")}
     <div class="panel lvcard"><header><span><i class="sw" style="background:${LV_COLOR["Special Nurse"]}"></i><b>Special Nurse</b></span><span class="chip na">no bed cap</span></header>
       <div class="sv num"><b class="ach big">${sn}</b> <span class="of">patients</span></div><div class="snlist">${B.map(x=>`<div><span>${esc(x.bu)}</span><b class="num">${x.sn}</b></div>`).join("")}</div></div></div>`;
-  const buCards = `<div class="sec"><h2>Business units</h2>${legendHtml(LEVELS.map(([L])=>[L,LV_COLOR[L]]))}</div><div class="bus occbus">${B.map(x=>`<div class="panel bu">
+  const buCards = `<div class="sec"><h2>Business units</h2>${legendHtml(LEVELS.map(([L])=>[L,LV_COLOR[L]]))}</div><div class="bus occbus" style="grid-template-columns:repeat(${Math.max(1,B.length)},minmax(0,1fr))">${B.map(x=>`<div class="panel bu">
       <header><b>${esc(x.bu)}</b>${chip(ratio(x.current,x.capacity))}</header>
       <div class="rev num"><b class="ach big">${x.current}</b> <span class="of">of ${x.capacity} beds today</span></div>
       ${beds(x.capacity, LEVELS.map(([L])=>[x.cur[L],LV_COLOR[L]]))}
@@ -2004,7 +2058,7 @@ function occOverview(){
   const tdates = dates.filter(d=>d<=date).slice(-31);
   if (tdates.length>1){
     const ser = b => tdates.map(d=>{const r=(DB.Occ_Daily||[]).find(x=>x.Date===d&&x.BU===b); return r?(r.ICU+r.IMCU+r.Ward):0;});
-    const bars = bus.map(b=>({name:b,color:{"Alex":"#E9A45F","New Cairo":"#0B2C4F","Mohandessen":"#7FA6CF"}[b]||"#94A3B8",values:ser(b)}));
+    const bars = bus.map(b=>({name:b,color:{"Alex":"#E9A45F","Cairo":"#0B2C4F","New Cairo":"#0B2C4F","Mohandessen":"#7FA6CF"}[b]||"#94A3B8",values:ser(b)}));
     const tot = tdates.map((_,i)=>bars.reduce((s,x)=>s+x.values[i],0)); const T=trendOf(tot);
     trend = `<div class="sec"><h2>Census by day</h2>${legendHtml([...bars.map(b=>[b.name,b.color]),["Trend",VERDICT[T.verdict].c,1],["Avg occupancy target","#D64545",1]])}</div>
       <div class="verdict" style="--c:${VERDICT[T.verdict].c};--bg:${VERDICT[T.verdict].bg}"><div class="vi">${VERDICT[T.verdict].i}</div><div>${vSentence("Patients in care",T,"day")} (${tdates.length} days, ${dShort(parseDate(tdates[0]))} – ${dShort(parseDate(tdates.at(-1)))}).</div></div>
@@ -2078,7 +2132,7 @@ function occINP(){
   const date=state.odate; if(!date) return occEmpty();
   const month=cycleKey(parseDate(date)), f=fracAt(month,date);
   const rows=(DB.Occ_INP||[]).filter(r=>r.Month===month&&occBU(r));
-  const bus=uniq(rows,"BU").sort((a,b)=>["Alex","New Cairo","Mohandessen"].indexOf(a)-["Alex","New Cairo","Mohandessen"].indexOf(b));
+  const bus=uniq(rows,"BU").sort((a,b)=>["Alex","Cairo"].indexOf(a)-["Alex","Cairo"].indexOf(b));
   const chs=sortCh(uniq(rows,"Channel"));
   const cell=(r)=>{ const full=sum(r,"INP_Target"), t=full*f, a=sum(r,"INP_Actual"); return `<td class="num"><b class="ach">${fmtV(a)}</b> <span class="of">/ ${fmtV1(t)}</span> ${t?chip(a/t):""}${TG(full)}</td>`; };
   const T=sum(rows,"INP_Target"), A=sum(rows,"INP_Actual");
@@ -2105,7 +2159,7 @@ const OPS_TABS = {Ops_Cases:["Month","BU","Case_Manager","Case","MTD_Target","Ac
 const OPS_TEXT = new Set(["Month","As_Of","BU","Case_Manager","Case","New_Old","Entry_Date","Off_Date","Consultant","Grade","Category","Service_Column","KPI","Section","Nurse_Team_Leader","Channel","Sales_Channel","Channel_Source","City"]);
 const SERV_COLS = [["Hospitality","Hospitality"],["Dr_Visit","Dr visit"],["Lab","Lab"],["Medical_Supervision","Medical supervision"],["Devices","Devices"],["Medical_Procedures","Medical procedures"],["Physiotherapy","Physiotherapy"],["Radiology","Radiology"],["Nursing_Procedures","Nursing procedures"],["Ambulance","Ambulance"]];
 const PKG = [["ICU_Days","ICU","var(--navy)"],["IMCU_Days","IMCU","#7FA6CF"],["Ward_Days","Ward","var(--gold)"],["SN24_Days","Special nurse 24h","#3E8E7E"],["SN12_Days","Special nurse 12h","#9B6FB0"]];
-const BU_ORDER = ["Alex","New Cairo","Mohandessen"];
+const BU_ORDER = ["Alex","Cairo"];
 function prepOps(raw){
   const o={};
   for (const t of Object.keys(OPS_TABS)) o[t]=(raw[t]||[]).filter(r=>!isBlankRow(r,OPS_TEXT)).map(r=>{ const x={}; for (const [k,v] of Object.entries(r)){ if(!k) continue; x[k]= OPS_TEXT.has(k) ? String(v??"").trim() : num(v); if(k==="BU") x[k]=fixBU(x[k]); }
@@ -2365,7 +2419,7 @@ function iaRev(m, ch){
   const a=iaArea(m), hasHist=(DB.Hist_Channel||[]).some(r=>r.Month===m);
   if (hasHist && a!==false) return (DB.Hist_Channel||[]).filter(r=>r.Month===m && (a===null||r.Region===a) && (!ch||r.Channel===ch));
   /* Cairo-area month with a branch report that has INP only (Sales Unit Review): split the area history by each branch's share of INP revenue */
-  const cb=(DB.BU_Channel||[]).filter(r=>r.Month===m && (r.BU==="New Cairo"||r.BU==="Mohandessen"));
+  const cb=(DB.BU_Channel||[]).filter(r=>r.Month===m && (r.BU==="Cairo"||r.BU==="New Cairo"||r.BU==="Mohandessen"));
   if (hasHist && cb.length && !sum(cb,"AMB_Rev_Actual") && state.iareg!=="Alex" && m>=MNH_START){
     const hc=(DB.Hist_Channel||[]).filter(r=>r.Month===m && r.Region==="Cairo" && (!ch||r.Channel===ch)), totShare=sum(cb.filter(r=>r.BU===state.iareg),"INP_Rev_Actual")/(sum(cb,"INP_Rev_Actual")||1);
     return hc.map(h=>{ const mine=cb.filter(r=>r.BU===state.iareg&&r.Channel===h.Channel), all=cb.filter(r=>r.Channel===h.Channel), den=sum(all,"INP_Rev_Actual"), sh=den?sum(mine,"INP_Rev_Actual")/den:totShare;
@@ -2378,7 +2432,7 @@ function iaRev(m, ch){
 }
 function iaLeads(m){ return (DB.Leads||[]).filter(l=>l.Month===m && !l.nonLead && (state.iareg==="All"||l.bu===state.iareg)); }
 /* sales-team history is by area (Alex / Cairo). Before Mohandessen opened, Cairo = New Cairo; afterwards Cairo mixes both branches */
-const iaArea = m => state.iareg==="All" ? null : state.iareg==="Alex" ? "Alex" : (state.iareg==="New Cairo" && m<MNH_START) ? "Cairo" : false;
+const iaArea = m => state.iareg==="All" ? null : state.iareg==="Alex" ? "Alex" : state.iareg==="Cairo" ? "Cairo" : false;
 function iaSales(m){ const a=iaArea(m); if(a===false) return []; return (DB.Hist_Sales||[]).filter(r=>r.Month===m && (a===null||r.Region===a)); }
 /* operation series for a month, respecting the region filter (Cairo area = New Cairo + Mohandessen) */
 const iaBU = b => state.iareg==="All" || b===state.iareg;
@@ -2548,7 +2602,7 @@ function stakeItemsAll(){
       extra: `Every 10% of these leads saved ≈ <b>${fmtC(v*0.1)}</b>.`+(rs.length?` Top reasons: ${rs.map(([r,a])=>`${esc(r)} ${a.length} (${fmtC(a.length*perLead)})`).join(" · ")}`:""), src:"Leads × Operation × Commercial"}; })();
   if(lostVal) items.push({k:"Leads lost at the hotline or cancelled",page:"leads",...lostVal});
   // 2. empty beds below the occupancy target (current cycle so far)
-  if (state.odate){ const d=state.odate, bus=["Alex","New Cairo","Mohandessen"].filter(b=>iaBU(b));
+  if (state.odate){ const d=state.odate, bus=["Alex","Cairo"].filter(b=>iaBU(b));
     const B=bus.map(b=>buOcc(b,d)), gap=B.reduce((s,x)=>s+Math.max(x.target-x.avg,0),0), days=Math.round(fracAt(cycleKey(parseDate(d)),d)*30)||1;
     const ops=(DB.Ops_Cases||[]).filter(r=>r.Month===opsMonths().at(-1)&&iaBU(r.BU)), perDay=sum(ops,"LOS")?sum(ops,"Actual_Charge")/sum(ops,"LOS"):0;
     items.push({k:"Empty beds below the occupancy target",page:"occ",v:gap*days*perDay,how:`Average occupancy is ${fmtV(Math.round(B.reduce((s,x)=>s+x.avg,0)*10)/10)} patients a day against a target of ${fmtV(B.reduce((s,x)=>s+x.target,0))}: ${fmtV(Math.round(gap*10)/10)} patients a day short × ${days} days so far × ${fmtC(perDay)} charge per patient-day (Operation).`,
@@ -2646,11 +2700,11 @@ function opsKpiPage(){
       ${ser.length>1?spark(ser,dir>0?"var(--navy)":"#D64545",140,26):""}
       <small>${prev?`vs ${mShort(months[i-1])}: <span class="dl ${good?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(Math.round(d*100))}%</span>`:"first month in the data"}</small></div>`; }).join("");
   // ER history Jan → (ER reviews + KPI)
-  const buList=["Alex","New Cairo","Mohandessen"].filter(b=>bu==="Group"||b===bu);
+  const buList=["Alex","Cairo"].filter(b=>bu==="Group"||b===bu);
   const allM=[...new Set([...(DB.Ops_ER||[]).map(r=>r.Month),...months])].sort();
   const erAt=(mm,b)=>{ const e=(DB.Ops_ER||[]).find(r=>r.Month===mm&&r.BU===b); if(e) return {cases:+e.ER_Patients,inp:+e.Actual_Conv,charge:+e.Total_Charge,req:+e.ER_Requests};
     const c=kpiGet(mm,b,"ER_Cases"), n=kpiGet(mm,b,"ER_INP"), ch=kpiGet(mm,b,"ER_Charge_per_Case"); return c&&n?{cases:+c.Actual,inp:+n.Actual,charge:ch?ch.Actual*c.Actual:null,req:c.Actual}:null; };
-  const cols={"Alex":"var(--gold)","New Cairo":"var(--navy)","Mohandessen":"#3E8E7E"};
+  const cols={"Alex":"var(--gold)","Cairo":"var(--navy)","New Cairo":"var(--navy)","Mohandessen":"#3E8E7E"};
   const erLines=buList.map(b=>({name:b,color:cols[b],values:allM.map(mm=>{const x=erAt(mm,b); return x&&x.cases?x.inp/x.cases*100:null;})})).filter(l=>l.values.some(v=>v!=null));
   const erChart=chart({labels:allM.map(mShort),w:560,h:270,yMax:60,lines:[...erLines,{name:"Benchmark 40%",color:"#D64545",values:allM.map(()=>40),dash:"3 4",noDots:true}],fmtY:v=>Math.round(v)+"%",tipFmt:v=>v==null?"—":Math.round(v)+"%"});
   const missBars=chart({labels:allM.map(mShort),w:560,h:270,bars:buList.map(b=>({name:b,color:cols[b],values:allM.map(mm=>{const x=erAt(mm,b); return x?Math.max(Math.round(x.cases*0.4-x.inp),0):0;})})),fmtY:v=>fmtV(Math.round(v))});
@@ -2675,7 +2729,7 @@ function opsKpiPage(){
 /* ============================================================
    REPORTS: case managers · nurse team leaders (LOS) · conversion · sales channel
    ============================================================ */
-const BR_COL = {"Alex":"var(--gold)","New Cairo":"var(--navy)","Mohandessen":"#3E8E7E"};
+const BR_COL = {"Alex":"var(--gold)","Cairo":"var(--navy)","New Cairo":"var(--navy)","Mohandessen":"#3E8E7E"};
 const pctOrDash = v => v==null||!isFinite(v) ? "—" : pctTxt(v);
 const rptHead = (title, sub, kpis) => `<section class="hero rpt"><div><div class="sub">${sub}</div><div class="big" style="font-size:34px">${esc(title)}</div></div>
   <div class="hero-stats rk">${kpis.map(([v,l])=>`<div><b class="num">${v}</b>${l}</div>`).join("")}</div></section>`;
@@ -3308,6 +3362,7 @@ function tabsToDB(TT){
   DB.Leads=filterLeads(buildLeads(Object.fromEntries(LEAD_TABS.map(t=>[t, A(t).length?A(t).map(r=>r.map(c=>c==null?"":String(c))):null]))));
   Object.assign(DB, prepOcc(Object.fromEntries(Object.keys(OCC_TABS).map(t=>[t,O(t)])))); DB.__occSample=false;
   Object.assign(DB, prepOps(Object.fromEntries(Object.keys(OPS_TABS).map(t=>[t,O(t)])))); DB.__opsSample=false; DB.__opsPartial=[];
+  cairoMerge(DB);
   DBx=DB; DB=keep; return DBx;
 }
 /* guided demo: real data only where the user has access, demo data everywhere else */
@@ -3869,7 +3924,7 @@ function normCh(c){ const s=String(c??"").trim(), k=s.toLowerCase().replace(/[^a
 const UNIT_CH = {Digital:["Digital-Pure"], BD:["Medical Sales","Corporate","Community","Family Medicine"]};
 const UNIT_LABEL = {All:"All units", Digital:"Digital", BD:"Business Development"};
 const cityBUs = () => BU_ORDER.filter(b=>!state.city||state.city==="All"||areaOf(b)===state.city);
-const leadCity = b => b==="Alex" ? "Alex" : (["New Cairo","Mohandessen","Cairo area"].includes(b) ? "Cairo" : null);
+const leadCity = b => b==="Alex" ? "Alex" : (["Cairo","New Cairo","Mohandessen","Cairo area"].includes(b) ? "Cairo" : null);
 function gfActive(){ return (state.city&&state.city!=="All") || (state.unit&&state.unit!=="All"); }
 function filterTabs(TT){
   if (!gfActive()) return TT;
@@ -4119,7 +4174,7 @@ function drepBuild(m){
       <td class="num"><b class="ach">${fmtV(x.inp)}</b> <span class="of">/ ${fmtV1(x.inpM)}</span> ${chip(ratio(x.inp,x.inpM))}<div class="tgt2">Target ${fmt(x.inpF)} · exp. ${fmt(x.inpE)}</div></td>
       <td class="num"><b class="ach">${fmtV(x.icu)}</b></td><td class="num"><b class="ach">${fmtV(x.er)}</b> <span class="of">/ ${fmtV1(x.erM)}</span> ${chip(ratio(x.er,x.erM))}<div class="tgt2">Target ${fmt(x.erF)} · exp. ${fmt(x.erE)}</div></td></tr>`;
     return `<div class="sec"><h2>${ttl}</h2></div><div class="panel tbl-wrap"><table><thead><tr><th></th><th>Revenue vs MTD target</th><th>Achieved</th><th>Expected closing revenue</th><th>INP revenue</th><th>Ambulatory revenue</th><th>INP admissions</th><th>ICU</th><th>ER</th></tr></thead><tbody>
-      ${r("<b>Total</b>",D.tot||D.group)}${(D.cities||[]).map(x=>r(x.name==="Cairo"?"Cairo <span class='of'>(New Cairo + Mohandessen)</span>":x.name,x)).join("")}</tbody></table></div>`; };
+      ${r("<b>Total</b>",D.tot||D.group)}${(D.cities||[]).map(x=>r(x.name==="Cairo"?"Cairo":x.name,x)).join("")}</tbody></table></div>`; };
   const teamTables=C=>{ if(!C.team||!C.team.length) return `<div class="panel empty">No ${C.ch==="Family Medicine"?"family-medicine lines":"salespeople"} entered for ${monthLabel(m)} yet.</div>`;
     const prevM=drepPrev; let h=`<div class="sec"><h2>${C.ch==="Family Medicine"?"Family-medicine lines":"Salespeople"} · lowest achievement first</h2></div><div class="panel tbl-wrap"><table><thead><tr><th>${C.ch==="Family Medicine"?"Line · who works it":"Name"}</th><th>City</th><th>Achieved vs MTD target</th><th>Achieved</th><th>Month target</th><th>Active accounts</th><th>Status</th></tr></thead><tbody>
       ${C.team.map(r=>`<tr><td class="l name">${esc(r.who)}${r.people?`<div class="tgt2" dir="auto" style="font-weight:500">${esc(r.people)}</div>`:""}</td><td>${esc(r.Region)}</td><td class="num"><b class="ach">${fmt(r.a)}</b> <span class="of">/ ${fmt(r.t)}</span>${bar(r.a,r.t)}</td><td>${chip(r.p)}</td><td class="num">${fmt(r.f)}</td><td class="num">${r.active} / ${r.accN}</td><td>${r.p!=null&&r.p<0.8?'<span class="chip red">Below target</span>':'<span class="chip green">On track</span>'}</td></tr>`).join("")}</tbody></table></div>`;
@@ -4134,7 +4189,7 @@ function drepBuild(m){
     const ov=frag(overview()); const D0=drepData(); drepPrev=D0&&D0.prevM;
     const ch=secPair(ov,"Sales channels"); let chHtml="";
     for (const city of ["Cairo","Alex"]){ state.city=city; reb(); const d=frag(overview()), p=secPair(d,"Sales channels");
-      if (p){ p[0].querySelector("h2").innerHTML=`Sales channels · ${city==="Cairo"?"Cairo (New Cairo + Mohandessen)":"Alex"}`; chHtml+=outer(p); } }
+      if (p){ p[0].querySelector("h2").innerHTML=`Sales channels · ${city==="Cairo"?"Cairo":"Alex"}`; chHtml+=outer(p); } }
     state.city="All"; reb();
     if (ch){ const tmp=document.createElement("div"); tmp.innerHTML=chHtml; ch[0].replaceWith(...tmp.childNodes); ch[1]&&ch[1].remove(); }
     ov.querySelectorAll(".sec p").forEach(p=>{ if(/click/i.test(p.textContent)) p.remove(); });
@@ -4318,8 +4373,8 @@ function overview(){
         <dt>INP revenue</dt><dd><b class="ach">${fmtC(x.INP_Rev_Actual)}</b> <span class="of">/ ${fmtC(x.INP_Rev_Target)} MTD</span> ${chip(ratio(x.INP_Rev_Actual,x.INP_Rev_Target))}</dd>
         <dt>Ambulatory revenue</dt><dd><b class="ach">${fmtC(x.AMB_Rev_Actual)}</b> <span class="of">/ ${fmtC(x.AMB_Rev_Target)} MTD</span> ${chip(ratio(x.AMB_Rev_Actual,x.AMB_Rev_Target))}</dd>
         ${line("INP admissions",x.INP_Vol_Actual,x.INP_Vol_Target,x.Full_INP_Vol_Target)}${line("ICU cases",x.ICU_Actual,x.ICU_Target,x.Full_ICU_Target)}${line("ER requests",x.ER_Actual,x.ER_Target,x.Full_ER_Target)}</dl>${split}</div></div>`; };
-  const cityCards=["Cairo","Alex"].map(cityCard).filter(Boolean);
-  const cities = state.bu==="All" && cityCards.length ? `<div class="sec"><h2>Cairo and Alex</h2><p>Cairo = New Cairo + Mohandessen · click a city to show only it everywhere</p></div><div class="bus">${cityCards.join("")}</div>` : "";
+  const cityCards=["Alex","Cairo"].map(cityCard).filter(Boolean);
+  const cities = state.bu==="All" && cityCards.length ? `<div class="sec"><h2>Business units</h2><p>Click a unit to show only it in every dashboard</p></div><div class="bus" style="grid-template-columns:repeat(${cityCards.length},minmax(0,1fr))">${cityCards.join("")}</div>` : "";
   const bus = `<div class="sec"><h2>Business units</h2><p>Click a unit to focus the page on it</p></div>
    <div class="bus">${busNames.map(b=>{const x=buAgg(allBU.filter(r=>r.BU===b));const rp=ratio(x.Rev_Actual,x.Rev_Target);
     return `<div class="panel bu click" data-bu="${esc(b)}" style="cursor:pointer;${state.bu===b?"outline:2px solid var(--gold)":""}">
@@ -4348,7 +4403,7 @@ function overview(){
   const FS = state.from===state.to && state.bu==="All" ? flowStatus(state.to, "All") : null;   // company-level targets
   const flow = FS ? `<div class="sec"><h2>Patients brought by each channel vs target</h2><p>ER, ambulatory and assessment visits · ${monthLabel(FS.month)} to ${dShort(parseDate(FS.asof))}</p></div>${flowTable(FS)}` : "";
   const drepBar = state.from===state.to ? `<div class="drepbar"><span>Daily report · ${monthLabel(state.to)}</span><button class="btn" data-drep="pdf">⬇ PDF</button><button class="btn" data-drep="xlsx">⬇ Excel</button></div>` : "";
-  return drepBar + covNote(DB.BU_Channel||[]) + inpOnlyNote(rows) + hero + fcCommercial(rows) + kpis + cities + bus + channels + chOverviewBlock() + flow;
+  return drepBar + covNote(DB.BU_Channel||[]) + inpOnlyNote(rows) + hero + fcCommercial(rows) + kpis + (cities || bus) + channels + chOverviewBlock() + flow;
 }
 
 /* ---------- Sales team ---------- */
@@ -4540,11 +4595,11 @@ const atMonth = tab => { const m=latestWith(tab); return m ? {from:m,to:m,month:
 const go = (page, extra={}) => { closeDrawer(true); Object.assign(state,{page},extra); render(); };
 const STEPS = [
   {sel:".occhero", run:()=>{ resetFilters(); go("occ"); }, title:"Occupancy: who is in our care today", text:i=>{
-    const d=state.odate, B=["Alex","New Cairo","Mohandessen"].filter(b=>(DB.Occ_Daily||[]).some(r=>r.Date===d&&r.BU===b)).map(b=>buOcc(b,d));
+    const d=state.odate, B=["Alex","Cairo"].filter(b=>(DB.Occ_Daily||[]).some(r=>r.Date===d&&r.BU===b)).map(b=>buOcc(b,d));
     const cur=B.reduce((s,x)=>s+x.current,0), cap=B.reduce((s,x)=>s+x.capacity,0), avg=B.reduce((s,x)=>s+x.avg,0), tg=B.reduce((s,x)=>s+x.target,0);
     return `<b>${cur}</b> patients are in ICU, IMCU and ward beds out of <b>${cap}</b> (${pctTxt(ratio(cur,cap))}). This month we are averaging <b>${fmtV(Math.round(avg*10)/10)}</b> patients a day against a target of ${fmtV(tg)}, which is <b>${pctTxt(ratio(avg,tg))}</b>.`;}},
   {sel:".occbus", run:()=>{ resetFilters(); go("occ"); }, title:"Each branch, bed by bed", text:i=>{
-    const d=state.odate, B=["Alex","New Cairo","Mohandessen"].map(b=>buOcc(b,d)).sort((a,b)=>ratio(b.avg,b.target)-ratio(a.avg,a.target));
+    const d=state.odate, B=["Alex","Cairo"].map(b=>buOcc(b,d)).sort((a,b)=>ratio(b.avg,b.target)-ratio(a.avg,a.target));
     return `Every square is a bed, coloured by care level. <b>${esc(B[0].bu)}</b> is closest to its occupancy target (${pctTxt(ratio(B[0].avg,B[0].target))}), and <b>${esc(B.at(-1).bu)}</b> is furthest (${pctTxt(ratio(B.at(-1).avg,B.at(-1).target))}). Each card splits the sales unit from the digital unit and shows length of stay against the ${B[0].losT}-day target.`;}},
   {sel:".hero", run:()=>{resetFilters(); go("overview",atMonth("BU_Channel"));}, title:"Commercial: where the cycle stands", text:i=>
     `The group closed the <b>${periodLabel()}</b> at <b>${pctTxt(i.p)}</b> of the MTD target: <b>${fmt(i.g.Rev_Actual)}</b> of ${fmt(i.g.Rev_Target)} EGP. Every figure is measured against the month-to-date target, which grows day by day from the 26th and equals the full target on the 25th, so the numbers are fair on any day of the month.`},
