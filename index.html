@@ -1770,7 +1770,7 @@ const histMonths = () => [...new Set(["Hist_Channel","Hist_Sales","Hist_FM","His
 const hMonths = () => monthsBetween(state.hfrom, state.hto);
 const hRows = (tab, withCh=true) => (DB[tab]||[]).filter(r => r.Month>=state.hfrom && r.Month<=state.hto &&
   (state.hregion==="All"||r.Region===state.hregion) && (!withCh || state.hch==="All"||r.Channel===state.hch));
-const H_METRICS = {Revenue:["Revenue","EGP",true],INP_Volume:["INP admissions","",false],ER_Volume:["ER requests","",false],AMB_Volume:["Ambulatory cases","",false]};
+const H_METRICS = {Revenue:["Revenue","EGP",true],INP_Volume:["INP admissions","",false],ER_Volume:["ER + assessment","",false],AMB_Volume:["Ambulatory cases","",false]};
 const fmtM = (v,money) => money ? fmtC(v) : fmtV(Math.round(v*10)/10);
 
 function histEmpty(){ return `<div class="panel empty">No historical rows in the sheet yet. Add the tabs Hist_Channel, Hist_Sales, Hist_FM and Hist_Accounts.</div>`; }
@@ -2465,7 +2465,7 @@ function iaDrivers(months){
   const D=[
     {k:"INP admissions",u:"admission",v:inp,src:"Commercial · history",money:false},
     {k:"Revenue per INP admission",u:"EGP per admission",v:rev.map((x,i)=>inp[i]?x/inp[i]:null),src:"Commercial · history",money:true},
-    {k:"ER requests",u:"ER request",v:er,src:"Commercial · history",money:false},
+    {k:"ER + assessment",u:"ER request",v:er,src:"Commercial · history",money:false},
     {k:"Ambulatory cases",u:"ambulatory case",v:amb,src:"Commercial · history",money:false},
     {k:"Leads received",u:"lead",v:L.map(o=>o?o.total:null),src:"Leads",money:false},
     {k:"Leads done",u:"done lead",v:L.map(o=>o?o.Done:null),src:"Leads",money:false},
@@ -3175,7 +3175,7 @@ function chReport(){
       <div class="of num">${fmt(g.Rev_Actual)} of ${fmt(g.Rev_Target)} MTD target · Target ${fmt(g.Full_Rev_Target)}</div>
       <div class="pctline"><strong class="num">${pctOrDash(p)}</strong><span class="sub">achieved · ${pctOrDash(ratio(g.Rev_Actual,G.Rev_Actual))} of all revenue in the period</span></div></div>
     <div class="hero-stats rk"><div><b class="num">${fmtC(g.INP_Rev_Actual)}</b>INP revenue ${g.INP_Rev_Target?`(${pctTxt(ratio(g.INP_Rev_Actual,g.INP_Rev_Target))})`:""}</div><div><b class="num">${fmtC(g.AMB_Rev_Actual)}</b>ambulatory revenue ${g.AMB_Rev_Target?`(${pctTxt(ratio(g.AMB_Rev_Actual,g.AMB_Rev_Target))})`:""}</div>
-      <div><b class="num">${fmt(g.INP_Vol_Actual)} <small style="font-size:12px;color:#A9BCD0">/ ${fmtV1(g.INP_Vol_Target)}</small></b>INP admissions</div><div><b class="num">${fmt(g.ER_Actual)} <small style="font-size:12px;color:#A9BCD0">/ ${fmtV1(g.ER_Target)}</small></b>ER requests</div></div></section>`;
+      <div><b class="num">${fmt(g.INP_Vol_Actual)} <small style="font-size:12px;color:#A9BCD0">/ ${fmtV1(g.INP_Vol_Target)}</small></b>INP admissions</div><div><b class="num">${fmt(g.ER_Actual)} <small style="font-size:12px;color:#A9BCD0">/ ${fmtV1(g.ER_Target)}</small></b>ER + assessment</div></div></section>`;
   // branch × month
   const bus=BU_ORDER.filter(b=>bc.some(r=>r.BU===b));
   const brT=`<div class="panel tbl-wrap keep"><table class="grid"><thead><tr><th>Branch</th>${per.map(m=>`<th>${plab(m)}</th>`).join("")}<th>Period</th></tr></thead><tbody>
@@ -3196,11 +3196,11 @@ function chReport(){
   // leads from the channel in the period
   const L=(DB.Leads||[]).filter(l=>l.channel===ch&&!l.nonLead&&inR(l.Month)&&(A==="All"||iaReg(l.bu)===A||(A==="Cairo"&&l.bu==="Cairo area"))), o=outCounts(L);
   PDF_ACTIONS.chRep=()=>makePdf({title:`${ch} · sales channel report`,sub:`${range} · ${where}`,
-    kpis:[["Revenue",fmt(g.Rev_Actual)],["MTD target",fmt(g.Rev_Target)],["Achieved",pctOrDash(p)],["INP admissions",`${fmt(g.INP_Vol_Actual)} / ${fmtV1(g.INP_Vol_Target)}`],["ER requests",`${fmt(g.ER_Actual)} / ${fmtV1(g.ER_Target)}`]],
-    sections:[{h:"By branch",html:pdfTable(["Branch","Revenue","MTD target","Target","Achieved","INP revenue","Ambulatory revenue","INP admissions","ER requests"],
+    kpis:[["Revenue",fmt(g.Rev_Actual)],["MTD target",fmt(g.Rev_Target)],["Achieved",pctOrDash(p)],["INP admissions",`${fmt(g.INP_Vol_Actual)} / ${fmtV1(g.INP_Vol_Target)}`],["ER + assessment",`${fmt(g.ER_Actual)} / ${fmtV1(g.ER_Target)}`]],
+    sections:[{h:"By branch",html:pdfTable(["Branch","Revenue","MTD target","Target","Achieved","INP revenue","Ambulatory revenue","INP admissions","ER + assessment"],
         bus.map(b=>{const x=buAgg(bc.filter(r=>r.BU===b)); return [b,fmt(x.Rev_Actual),fmt(x.Rev_Target),fmt(x.Full_Rev_Target),pc(ratio(x.Rev_Actual,x.Rev_Target)),fmt(x.INP_Rev_Actual),fmt(x.AMB_Rev_Actual),`${fmt(x.INP_Vol_Actual)} / ${fmtV1(x.INP_Vol_Target)}`,`${fmt(x.ER_Actual)} / ${fmtV1(x.ER_Target)}`];}),
         ["Total",fmt(g.Rev_Actual),fmt(g.Rev_Target),fmt(g.Full_Rev_Target),pc(p),fmt(g.INP_Rev_Actual),fmt(g.AMB_Rev_Actual),`${fmt(g.INP_Vol_Actual)} / ${fmtV1(g.INP_Vol_Target)}`,`${fmt(g.ER_Actual)} / ${fmtV1(g.ER_Target)}`])},
-      ...(per.length>1?[{h:"By month",html:pdfTable(["Month","Revenue","MTD target","Achieved","INP admissions","ER requests"],per.map(m=>{const x=buAgg(bc.filter(r=>r.Month===m)); return [monthLabel(m)+(cycle(m).frac<1?" *":""),fmt(x.Rev_Actual),fmt(x.Rev_Target),pc(ratio(x.Rev_Actual,x.Rev_Target)),fmt(x.INP_Vol_Actual),fmt(x.ER_Actual)];}))}]:[]),
+      ...(per.length>1?[{h:"By month",html:pdfTable(["Month","Revenue","MTD target","Achieved","INP admissions","ER + assessment"],per.map(m=>{const x=buAgg(bc.filter(r=>r.Month===m)); return [monthLabel(m)+(cycle(m).frac<1?" *":""),fmt(x.Rev_Actual),fmt(x.Rev_Target),pc(ratio(x.Rev_Actual,x.Rev_Target)),fmt(x.INP_Vol_Actual),fmt(x.ER_Actual)];}))}]:[]),
       ...(reps.length?[{h:"Sales team in this channel",html:pdfTable(["Salesperson","Area","Revenue","MTD target","Achieved","OPD cases","Admissions","Accounts producing","Visits"],
         reps.map(r=>[esc(r.Salesman),esc(r.Region),fmt(r.actual),fmt(r.target),pc(ratio(r.actual,r.target)),`${fmtV(r.OPD_Vol_Actual)} / ${fmtV1(r.OPD_Vol_Target)}`,`${fmtV(r.INP_Vol_Actual)} / ${fmtV1(r.INP_Vol_Target)}`,`${r.active} / ${r.accounts}`,r.vT!=null?`${r.vA} / ${fmtV1(r.vT)}`:"—"]),["Total","",fmt(t.actual),fmt(t.target),pc(ratio(t.actual,t.target)),"","","",""])}]:[]),
       ...(o.total?[{h:"Leads from this channel",html:pdfTable(["Leads","Done","Rama","Cancel","Closed","Converted to INP"],[[fmt(o.total),`${fmt(o.Done)} (${pctTxt(o.Done/o.total)})`,fmt(o.Rama),fmt(o.Cancel),fmt(o.Closed),fmt(o.conv)]])}]:[])]});
@@ -3362,9 +3362,36 @@ function tabsToDB(TT){
   DB.Leads=filterLeads(buildLeads(Object.fromEntries(LEAD_TABS.map(t=>[t, A(t).length?A(t).map(r=>r.map(c=>c==null?"":String(c))):null]))));
   Object.assign(DB, prepOcc(Object.fromEntries(Object.keys(OCC_TABS).map(t=>[t,O(t)])))); DB.__occSample=false;
   Object.assign(DB, prepOps(Object.fromEntries(Object.keys(OPS_TABS).map(t=>[t,O(t)])))); DB.__opsSample=false; DB.__opsPartial=[];
+  digitalAssessToER(DB);
   cairoMerge(DB);
+  addAssessToER(DB);
   DBx=DB; DB=keep; return DBx;
 }
+
+/* Digital has no assessment-visit target: its assessment visits count as ER, and the admissions from them as admissions from ER */
+function digitalAssessToER(D){
+  (D.Occ_Conversion||[]).forEach(r=>{ if(normCh(r.Channel)!=="Digital-Pure") return;
+    const a=+r.Assess_Cases||0, ai=+r.Assess_INP||0; if(!a&&!ai) return;
+    r.ER_Cases=(+r.ER_Cases||0)+a; r.ER_INP=(+r.ER_INP||0)+ai; r.Assess_Cases=0; r.Assess_INP=0;
+    r.ER_Conversion=r.ER_Cases?r.ER_INP/r.ER_Cases:0; r.Assess_Conversion=0; });
+}
+/* ER on the Commercial pages = ER requests + assessment visits from the occupancy daily flow (Occ_Conversion).
+   The assessment visits of each cycle, unit and channel are added to ER_Actual (BU_Channel) and ER_Volume (Hist_Channel);
+   the ER-only figure stays in ER_Only and the assessments in Assess_Actual. Targets are left as they are. */
+function addAssessToER(D){
+  const occ=D.Occ_Conversion||[]; if(!occ.length) return;
+  const asof=(D.Settings||[]).find(s=>String(s.Key).trim()==="as_of_date"); const lim=asof?String(asof.Value).trim().slice(0,10):"9999";
+  const add=new Map(), months=new Set();
+  occ.forEach(r=>{ const d=r.Date instanceof Date? r.Date : parseDate(r.Date); if(!d||isNaN(d)) return; const iso=isoDate(d); if(iso>lim) return;
+    const m=cycleKey(d), k=[m,toCity(r.BU),normCh(r.Channel)].join("|"); months.add(m); add.set(k,(add.get(k)||0)+(+r.Assess_Cases||0)); });
+  const used=new Set();
+  (D.BU_Channel||[]).forEach(r=>{ if(!months.has(r.Month)) return; const k=[r.Month,toCity(r.BU),normCh(r.Channel)].join("|"), v=used.has(k)?0:(add.get(k)||0); used.add(k);
+    r.ER_Only=r.ER_Actual||0; r.Assess_Actual=v; r.ER_Actual=(r.ER_Actual||0)+v; });
+  const usedH=new Set();
+  (D.Hist_Channel||[]).forEach(r=>{ if(!months.has(r.Month)) return; const k=[r.Month,toCity(r.Region),normCh(r.Channel)].join("|"), v=usedH.has(k)?0:(add.get(k)||0); usedH.add(k);
+    r.ER_Only=r.ER_Volume||0; r.Assess_Volume=v; r.ER_Volume=(r.ER_Volume||0)+v; });
+}
+
 /* guided demo: real data only where the user has access, demo data everywhere else */
 let REAL_DB=null;
 function demoSwapIn(){
@@ -4115,7 +4142,7 @@ function drepData(){
   const chs=sortCh([...new Set(all.map(r=>r.Channel))]);
   // history of the four Trends measures, with the running month as expected closing
   const run=running&&runningMonth()===m?runningRows("exp"):[];
-  const H=[["Revenue","Revenue",true],["INP_Volume","INP admissions",false],["ER_Volume","ER requests",false],["AMB_Volume","Ambulatory cases",false]];
+  const H=[["Revenue","Revenue",true],["INP_Volume","INP admissions",false],["ER_Volume","ER + assessment",false],["AMB_Volume","Ambulatory cases",false]];
   const histOf=ch=>H.map(([k,label,money])=>{ const vals=hm.map(x=>sum(hist(k,ch).filter(r=>r.Month===x),k));
       const cur=run.length?sum(run.filter(r=>r.Channel===ch),k):(DB.Hist_Channel||[]).some(r=>r.Month===m)?sum(hist(k,ch).filter(r=>r.Month===m),k):null;
       const series=cur!=null?[...vals,cur]:vals, t=trendOf(series), lastM=vals.at(-1), a3=vals.slice(-3).reduce((s,v)=>s+v,0)/(Math.min(3,vals.length)||1);
@@ -4164,7 +4191,7 @@ function drepBuild(m){
   const frag=h=>{ const d=document.createElement("div"); d.innerHTML=h; d.querySelectorAll("button,.drepbar,[data-go-ops-ch]").forEach(x=>x.remove()); return d; };
   const secPair=(d,title)=>{ const s=[...d.querySelectorAll(".sec")].find(x=>(x.querySelector("h2")?.textContent||"").trim().startsWith(title)); if(!s) return null; return [s,s.nextElementSibling]; };
   const outer=a=>a?a.filter(Boolean).map(x=>x.outerHTML).join(""):"";
-  const H4=[["Revenue","Revenue"],["INP_Volume","INP admissions"],["ER_Volume","ER requests"],["AMB_Volume","Ambulatory cases"]];
+  const H4=[["Revenue","Revenue"],["INP_Volume","INP admissions"],["ER_Volume","ER + assessment"],["AMB_Volume","Ambulatory cases"]];
   const history=label=>{ state.hregion="All"; state.hfrom=hm[0]; state.hto=hm.at(-1); state.hrun="exp";
     return `<div class="rsub">History · ${esc(label)} · ${monthLabel(m)} shown as expected closing</div>`+H4.map(([k,lab])=>{ state.hmetric=k; const d=frag(hTrends());
       const v=d.querySelector(".verdict"), c=d.querySelector(".panel.chartbox"), lg=d.querySelector(".sec .legend");
@@ -4173,7 +4200,7 @@ function drepBuild(m){
       <td class="num"><b class="ach">${fmtC(x.revE)}</b> ${chip(ratio(x.revE,x.revF))}</td><td class="num">${fmtC(x.inpRev)}</td><td class="num">${fmtC(x.ambRev)}</td>
       <td class="num"><b class="ach">${fmtV(x.inp)}</b> <span class="of">/ ${fmtV1(x.inpM)}</span> ${chip(ratio(x.inp,x.inpM))}<div class="tgt2">Target ${fmt(x.inpF)} · exp. ${fmt(x.inpE)}</div></td>
       <td class="num"><b class="ach">${fmtV(x.icu)}</b></td><td class="num"><b class="ach">${fmtV(x.er)}</b> <span class="of">/ ${fmtV1(x.erM)}</span> ${chip(ratio(x.er,x.erM))}<div class="tgt2">Target ${fmt(x.erF)} · exp. ${fmt(x.erE)}</div></td></tr>`;
-    return `<div class="sec"><h2>${ttl}</h2></div><div class="panel tbl-wrap"><table><thead><tr><th></th><th>Revenue vs MTD target</th><th>Achieved</th><th>Expected closing revenue</th><th>INP revenue</th><th>Ambulatory revenue</th><th>INP admissions</th><th>ICU</th><th>ER</th></tr></thead><tbody>
+    return `<div class="sec"><h2>${ttl}</h2></div><div class="panel tbl-wrap"><table><thead><tr><th></th><th>Revenue vs MTD target</th><th>Achieved</th><th>Expected closing revenue</th><th>INP revenue</th><th>Ambulatory revenue</th><th>INP admissions</th><th>ICU</th><th>ER + assessment</th></tr></thead><tbody>
       ${r("<b>Total</b>",D.tot||D.group)}${(D.cities||[]).map(x=>r(x.name==="Cairo"?"Cairo":x.name,x)).join("")}</tbody></table></div>`; };
   const teamTables=C=>{ if(!C.team||!C.team.length) return `<div class="panel empty">No ${C.ch==="Family Medicine"?"family-medicine lines":"salespeople"} entered for ${monthLabel(m)} yet.</div>`;
     const prevM=drepPrev; let h=`<div class="sec"><h2>${C.ch==="Family Medicine"?"Family-medicine lines":"Salespeople"} · lowest achievement first</h2></div><div class="panel tbl-wrap"><table><thead><tr><th>${C.ch==="Family Medicine"?"Line · who works it":"Name"}</th><th>City</th><th>Achieved vs MTD target</th><th>Achieved</th><th>Month target</th><th>Active accounts</th><th>Status</th></tr></thead><tbody>
@@ -4250,7 +4277,7 @@ async function drepXlsx(){
   const D=drepData(); if(!D) return toast("No business-unit report for this month yet");
   let X; try{ X=await loadXLSX(); }catch(e){ return toast(e.message); }
   const r2=v=>v==null?null:Math.round(v*1000)/1000;
-  const H=["Level","Name","Revenue","MTD target","Achieved %","Month target","Expected closing","Expected vs target %","INP admissions","INP MTD target","INP month target","Expected INP","ER requests","ER MTD target","ER month target","Expected ER","INP revenue","Ambulatory revenue","ICU"];
+  const H=["Level","Name","Revenue","MTD target","Achieved %","Month target","Expected closing","Expected vs target %","INP admissions","INP MTD target","INP month target","Expected INP","ER + assessment","ER MTD target","ER month target","Expected ER","INP revenue","Ambulatory revenue","ICU"];
   const line=(lvl,n,x)=>[lvl,n,x.rev,Math.round(x.revM),r2(ratio(x.rev,x.revM)),x.revF,Math.round(x.revE),r2(ratio(x.revE,x.revF)),x.inp,r2(x.inpM),x.inpF,x.inpE,x.er,r2(x.erM),x.erF,x.erE,x.inpRev,x.ambRev,x.icu];
   const info=[["CareHub · Commercial daily report"],["Month",monthLabel(D.m)],["Data to",D.asof||""],["Cycle progress",r2(D.fr)],["Generated",new Date().toLocaleString("en-GB")],[]];
   const sum1=[...info,H,line("Group","All",D.group),...D.cities.map(x=>line("City",x.name,x)),...D.bus.map(x=>line("Branch",x.name,x))];
@@ -4355,7 +4382,7 @@ function overview(){
   </section>`;
 
   const kp = [["INP revenue",g.INP_Rev_Actual,g.INP_Rev_Target,true,g.Full_INP_Rev_Target],["Ambulatory revenue",g.AMB_Rev_Actual,g.AMB_Rev_Target,true,g.Full_AMB_Rev_Target],
-    ["INP admissions",g.INP_Vol_Actual,g.INP_Vol_Target,false,g.Full_INP_Vol_Target],["ICU cases",g.ICU_Actual,g.ICU_Target,false,g.Full_ICU_Target],["ER requests",g.ER_Actual,g.ER_Target,false,g.Full_ER_Target]];
+    ["INP admissions",g.INP_Vol_Actual,g.INP_Vol_Target,false,g.Full_INP_Vol_Target],["ICU cases",g.ICU_Actual,g.ICU_Target,false,g.Full_ICU_Target],["ER + assessment",g.ER_Actual,g.ER_Target,false,g.Full_ER_Target]];
   const kpis = `<div class="panel kpis">${kp.map(([l,a,t,m,full])=>`<div class="kpi"><h3>${l}</h3>
     <div class="v num">${m?fmtC(a):fmtV(a)} ${chip(ratio(a,t))}</div><div class="t num">MTD target ${m?fmtC(t):fmtV1(t)} · Target ${m?fmtC(full):fmtV1(full)}</div>${bar(a,t,exp)}</div>`).join("")}</div>`;
 
@@ -4372,7 +4399,7 @@ function overview(){
       <div class="${brs.length>1?"cgrid":""}"><dl class="num">
         <dt>INP revenue</dt><dd><b class="ach">${fmtC(x.INP_Rev_Actual)}</b> <span class="of">/ ${fmtC(x.INP_Rev_Target)} MTD</span> ${chip(ratio(x.INP_Rev_Actual,x.INP_Rev_Target))}</dd>
         <dt>Ambulatory revenue</dt><dd><b class="ach">${fmtC(x.AMB_Rev_Actual)}</b> <span class="of">/ ${fmtC(x.AMB_Rev_Target)} MTD</span> ${chip(ratio(x.AMB_Rev_Actual,x.AMB_Rev_Target))}</dd>
-        ${line("INP admissions",x.INP_Vol_Actual,x.INP_Vol_Target,x.Full_INP_Vol_Target)}${line("ICU cases",x.ICU_Actual,x.ICU_Target,x.Full_ICU_Target)}${line("ER requests",x.ER_Actual,x.ER_Target,x.Full_ER_Target)}</dl>${split}</div></div>`; };
+        ${line("INP admissions",x.INP_Vol_Actual,x.INP_Vol_Target,x.Full_INP_Vol_Target)}${line("ICU cases",x.ICU_Actual,x.ICU_Target,x.Full_ICU_Target)}${line("ER + assessment",x.ER_Actual,x.ER_Target,x.Full_ER_Target)}</dl>${split}</div></div>`; };
   const cityCards=["Alex","Cairo"].map(cityCard).filter(Boolean);
   const cities = state.bu==="All" && cityCards.length ? `<div class="sec"><h2>Business units</h2><p>Click a unit to show only it in every dashboard</p></div><div class="bus" style="grid-template-columns:repeat(${cityCards.length},minmax(0,1fr))">${cityCards.join("")}</div>` : "";
   const bus = `<div class="sec"><h2>Business units</h2><p>Click a unit to focus the page on it</p></div>
@@ -4383,7 +4410,7 @@ function overview(){
       ${(()=>{const fb=fcRevOf(allBU.filter(r=>r.BU===b)); return fb?`<div class="fcline">Expected closing revenue <b>${fmtC(fb)}</b> ${chip(ratio(fb,x.Full_Rev_Target))} <span class="of">of target</span></div>`:"";})()}
       <dl class="num"><dt>INP admissions</dt><dd><b class="ach">${fmtV(x.INP_Vol_Actual)}</b> <span class="of">/ ${fmtV1(x.INP_Vol_Target)} MTD · ${fmtV1(x.Full_INP_Vol_Target)} target</span> ${chip(ratio(x.INP_Vol_Actual,x.INP_Vol_Target))}</dd>
       <dt>ICU cases</dt><dd><b class="ach">${fmtV(x.ICU_Actual)}</b> <span class="of">/ ${fmtV1(x.ICU_Target)} MTD · ${fmtV1(x.Full_ICU_Target)} target</span> ${chip(ratio(x.ICU_Actual,x.ICU_Target))}</dd>
-      <dt>ER requests</dt><dd><b class="ach">${fmtV(x.ER_Actual)}</b> <span class="of">/ ${fmtV1(x.ER_Target)} MTD · ${fmtV1(x.Full_ER_Target)} target</span> ${chip(ratio(x.ER_Actual,x.ER_Target))}</dd></dl></div>`;}).join("")}</div>`;
+      <dt>ER + assessment</dt><dd><b class="ach">${fmtV(x.ER_Actual)}</b> <span class="of">/ ${fmtV1(x.ER_Target)} MTD · ${fmtV1(x.Full_ER_Target)} target</span> ${chip(ratio(x.ER_Actual,x.ER_Target))}</dd></dl></div>`;}).join("")}</div>`;
 
   const chs = sortCh(uniq(rows,"Channel"));
   const chRows = chs.map(ch=>({ch, ...buAgg(rows.filter(r=>r.Channel===ch))}));
@@ -4398,7 +4425,7 @@ function overview(){
     <td class="num"><b class="ach">${fmtV(x.ER_Actual)}</b> <span class="of">/ ${fmtV1(x.ER_Target)}</span> ${chip(ratio(x.ER_Actual,x.ER_Target))}${TG(x.Full_ER_Target)}</td></tr>`;
   const channels = `<div class="sec"><h2>Sales channels${state.bu!=="All"?" · "+esc(state.bu):""}</h2>
     <div class="legend"><span style="--c:var(--red)">under 50%</span><span style="--c:var(--amber)">50–79%</span><span style="--c:var(--yellow)">80–89%</span><span style="--c:var(--green)">90%+</span><span class="of">of MTD target</span></div></div>
-   <div class="panel tbl-wrap"><table><thead><tr><th>Channel</th><th>Revenue vs MTD target</th><th>Achieved</th>${fcRevOf(rows)!=null?"<th>Expected closing revenue</th>":""}<th>INP revenue</th><th>Ambulatory revenue</th><th>INP admissions</th><th>ICU</th><th>ER</th></tr></thead>
+   <div class="panel tbl-wrap"><table><thead><tr><th>Channel</th><th>Revenue vs MTD target</th><th>Achieved</th>${fcRevOf(rows)!=null?"<th>Expected closing revenue</th>":""}<th>INP revenue</th><th>Ambulatory revenue</th><th>INP admissions</th><th>ICU</th><th>ER + assessment</th></tr></thead>
    <tbody>${chRows.map(x=>tr(x)).join("")}${tr({ch:"Total",...g},"total")}</tbody></table></div>`;
   const FS = state.from===state.to && state.bu==="All" ? flowStatus(state.to, "All") : null;   // company-level targets
   const flow = FS ? `<div class="sec"><h2>Patients brought by each channel vs target</h2><p>ER, ambulatory and assessment visits · ${monthLabel(FS.month)} to ${dShort(parseDate(FS.asof))}</p></div>${flowTable(FS)}` : "";
