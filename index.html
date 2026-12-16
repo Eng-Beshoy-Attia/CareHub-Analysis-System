@@ -1478,7 +1478,7 @@ const H = (row, ...names) => { for (const n of names){ const i = row.__h[n.toLow
 const titleCase = s => s ? s.toLowerCase().replace(/\b\p{L}/gu, c=>c.toUpperCase()) : "";
 function parseDate(v){
   const s = String(v ?? "").trim(); if (!s) return null;
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return new Date(+m[1],+m[2]-1,+m[3]);
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m){ let mo=+m[2], d=+m[3]; if (mo>12 && d<=12){ const x=mo; mo=d; d=x; } if (mo<1||mo>12||d<1||d>31) return null; return new Date(+m[1],mo-1,d); }
   m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
   if (m){ let a=+m[1], b=+m[2]; let d=a, mo=b; if (a<=12 && b>12){ d=b; mo=a; } else if (a<=12 && b<=12 && CONFIG.DATE_ORDER==="MDY"){ d=b; mo=a; } return new Date(+m[3],mo-1,d); }
   if (/^\d{5}(\.\d+)?$/.test(s)){ const d=new Date(Date.UTC(1899,11,30)+parseFloat(s)*864e5); return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); }
@@ -3362,10 +3362,28 @@ function tabsToDB(TT){
   DB.Leads=filterLeads(buildLeads(Object.fromEntries(LEAD_TABS.map(t=>[t, A(t).length?A(t).map(r=>r.map(c=>c==null?"":String(c))):null]))));
   Object.assign(DB, prepOcc(Object.fromEntries(Object.keys(OCC_TABS).map(t=>[t,O(t)])))); DB.__occSample=false;
   Object.assign(DB, prepOps(Object.fromEntries(Object.keys(OPS_TABS).map(t=>[t,O(t)])))); DB.__opsSample=false; DB.__opsPartial=[];
+  fixCaseDates(DB);
   digitalAssessToER(DB);
   cairoMerge(DB);
   addAssessToER(DB);
   DBx=DB; DB=keep; return DBx;
+}
+
+/* entry / exit dates typed day/month (3/12 for 3 Dec) are stored as 12 Mar: when a date cannot be right
+   (exit before entry, or after the data date) and swapping day and month makes it fit, the swapped date is used */
+function fixCaseDates(D){
+  const s=(D.Settings||[]).find(x=>String(x.Key).trim()==="as_of_date"), asof=s?parseDate(s.Value):null; if(!asof) return;
+  const lim=new Date(asof.getFullYear(),asof.getMonth(),asof.getDate()+1);
+  const swap=d=>d&&d.getDate()<=12?new Date(d.getFullYear(),d.getDate()-1,d.getMonth()+1):null;
+  // a row of a month's report cannot start or end after that cycle (cycle_start_day − 1 of the month) or after the data date
+  const sd=+((D.Settings||[]).find(x=>String(x.Key).trim()==="cycle_start_day")||{}).Value||26;
+  const endOf=r=>{ const m=String(r.Month||"").match(/^(\d{4})-(\d{2})/); if(!m) return lim; const c=new Date(+m[1],+m[2]-1,sd); return c<lim?c:lim; };
+  const fix=(rows,eK,oK)=>(rows||[]).forEach(r=>{
+    const L=endOf(r); let e=parseDate(r[eK]); const o=parseDate(r[oK]);
+    if(e&&e>L){ const w=swap(e); if(w&&w<=L){ e=w; r[eK]=isoDate(w); } }
+    if(o&&((e&&o<e)||o>L)){ const w=swap(o); if(w&&w<=L&&(!e||w>=e)) r[oK]=isoDate(w); }
+  });
+  fix(D.Ops_Cases,"Entry_Date","Off_Date"); fix(D.Ops_NTL_Cases,"Entry_Date","Off_Date"); fix(D.Occ_Patients,"Admission_Date","__none");
 }
 
 /* Digital has no assessment-visit target: its assessment visits count as ER, and the admissions from them as admissions from ER */
