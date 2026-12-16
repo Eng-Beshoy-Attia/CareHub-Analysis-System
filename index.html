@@ -3069,8 +3069,18 @@ function opsPage(){
     sections:[...(sel?[]:[{h:"Branches",html:pdfTable(["Branch","Charges","MTD target","Target","Achieved","Cases","Charge / case","Patient-days"],bus.map(b=>{const x=opsAgg(all.filter(r=>r.BU===b)); return [b,fmt(x.A),fmt(x.M),fmt(x.T),pc(x.p),x.n,fmtC(x.cpc),fmt(x.L)];}),["Department",fmt(g.A),fmt(g.M),fmt(g.T),pc(g.p),g.n,fmtC(g.cpc),fmt(g.L)])}]),
       {h:"Each case manager",html:pdfTable(["Case manager","Branch","Charges","MTD target","Target","Achieved","Cases","Charge / case","Patient-days","Per day"],
         cms.map(x=>[esc(x.cm),esc(x.bu),fmt(x.A),fmt(x.M),fmt(x.T),pc(x.p),x.n,fmtC(x.cpc),fmt(x.L),fmtC(x.perDay)]),[sel||"Department","",fmt(s.A),fmt(s.M),fmt(s.T),pc(s.p),s.n,fmtC(s.cpc),fmt(s.L),fmtC(s.perDay)])},
-      {h:"How the charges are built",html:pdfTable(["Service","Charges","Share"],svcCols.map(([k,l])=>[l,fmt(sum(rows,k)),pctTxt(s.S?sum(rows,k)/s.S:null)]))}]});
-  return opsBanner()+hero+fcOps(m, rows)+cards+T+`<div class="sec"><h2>How the charges are built · ${sel?esc(sel):"all branches"}</h2></div><div class="two">${utilBlock(rows)}${pkgBlock(rows)}</div>`+grT;
+      {h:"How the charges are built",html:pdfTable(["Service","Charges","Share"],svcCols.map(([k,l])=>[l,fmt(sum(rows,k)),pctTxt(s.S?sum(rows,k)/s.S:null)]))},
+      ...(PDF_ACTIONS.cmTeam.__new?[PDF_ACTIONS.cmTeam.__new]:[])]});
+  // new admissions only: how many entered each grade, per case manager
+  const isNew=r=>String(r.New_Old||"").trim().toLowerCase()==="new", nw=rows.filter(isNew);
+  const ngr=[...groupBy(nw,"Grade")].map(([k,rs])=>({k:k||"Not set",rs})).sort((a,b)=>b.rs.length-a.rs.length);
+  const ncm=cms.filter(x=>x.rs.some(isNew)), cnt=(rs,x)=>rs.filter(r=>x.rs.includes(r)).length;
+  const newT=`<div class="sec"><h2>New cases by grade · ${sel?esc(sel):"all branches"}</h2><p>${nw.length} new cases in ${monthLabel(m)} · the grade each one was admitted on</p></div>
+    ${nw.length?`<div class="panel tbl-wrap"><table><thead><tr><th>Grade</th><th>New cases</th><th>Share</th>${ncm.map(x=>`<th>${esc(x.cm)}<div class="tgt2">${esc(x.bu)}</div></th>`).join("")}</tr></thead><tbody>
+      ${ngr.map(g=>`<tr><td class="l name">${esc(g.k)}</td><td class="num"><b class="ach">${g.rs.length}</b></td><td class="num">${pctTxt(g.rs.length/nw.length)}</td>${ncm.map(x=>{const c=cnt(g.rs,x); return `<td class="num">${c||'<span class="of">·</span>'}</td>`;}).join("")}</tr>`).join("")}
+      <tr class="total"><td class="l">Total new</td><td class="num">${nw.length}</td><td class="num">100%</td>${ncm.map(x=>`<td class="num">${x.rs.filter(isNew).length}</td>`).join("")}</tr></tbody></table></div>`:`<div class="panel empty">No new cases in ${monthLabel(m)}.</div>`}`;
+  PDF_ACTIONS.cmTeam.__new = nw.length ? {h:"New cases by grade",html:pdfTable(["Grade","New cases","Share",...ncm.map(x=>esc(x.cm))],ngr.map(g=>[esc(g.k),g.rs.length,pctTxt(g.rs.length/nw.length),...ncm.map(x=>cnt(g.rs,x)||"")]),["Total new",nw.length,"100%",...ncm.map(x=>x.rs.filter(isNew).length)])} : null;
+  return opsBanner()+hero+fcOps(m, rows)+cards+T+`<div class="sec"><h2>How the charges are built · ${sel?esc(sel):"all branches"}</h2></div><div class="two">${utilBlock(rows)}${pkgBlock(rows)}</div>`+grT+newT;
 }
 
 function opsNtl(){
