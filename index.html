@@ -461,6 +461,9 @@ th.click{cursor:pointer;text-decoration:underline dotted}
 .bu.city .cst{font-size:12px;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 4px}
 @media (max-width:900px){.bu.city{grid-column:auto!important}.bu.city .cgrid{grid-template-columns:1fr}}
 
+.bus.dig3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.bus.dig3{grid-template-columns:1fr}}
+
 /* leads */
 .insights{padding:16px 20px;margin-bottom:14px;border-left:4px solid var(--gold)}
 .insights h3{margin:0 0 8px;font-size:14px;font-weight:600}
@@ -776,6 +779,7 @@ html{-webkit-tap-highlight-color:transparent}
       <button class="dcard feat" data-act="go" data-go="ia"><span class="di"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/><circle cx="18" cy="6" r="1.6"/></svg></span><span class="dt"><b>Informative Analysis Dashboard</b><small>What moves revenue up and down, linking all four dashboards</small></span><span class="da">→</span></button>
       <button class="dcard" data-act="go" data-go="overview"><span class="di"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="dt"><b>Commercial Dashboard</b><small>Sales, accounts &amp; history</small></span><span class="da">→</span></button>
       <button class="dcard" data-act="go" data-go="occ"><span class="di"><svg viewBox="0 0 24 24"><path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg></span><span class="dt"><b>Occupancy Dashboard</b><small>Beds, patients &amp; care levels</small></span><span class="da">→</span></button>
+      <button class="dcard" data-act="go" data-go="dig"><span class="di"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/><path d="M7 12l3-3 2 2 4-4"/></svg></span><span class="dt"><b>Digital Dashboard</b><small>ER, Dr visit, ambulatory &amp; INP from Digital</small></span><span class="da">→</span></button>
       <button class="dcard" data-act="go" data-go="leads"><span class="di"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span><span class="dt"><b>Leads Dashboard</b><small>Every lead from call to INP</small></span><span class="da">→</span></button>
       <button class="dcard" data-act="go" data-go="ops_kpi"><span class="di"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="dt"><b>Operation Dashboard</b><small>Charge per case &amp; services</small></span><span class="da">→</span></button>
     </div>
@@ -845,7 +849,7 @@ const PAGES = [
 ];
 PAGES.push({id:"leads", label:"Leads", grp:"Leads"},{id:"leads_trends", label:"Leads trends", grp:"Leads"},{id:"leads_day", label:"Day view", grp:"Leads"},{id:"ops", label:"Case managers · charge per case", grp:"Operation"},{id:"ops_cases", label:"Cases", grp:"Operation"},{id:"ops_ch", label:"By sales channel", grp:"Operation"},{id:"ops_kpi", label:"Operational KPIs", grp:"Operation"},{id:"ops_ntl", label:"Nurse team leaders · LOS", grp:"Operation"},{id:"ops_er", label:"ER conversion", grp:"Operation"},{id:"ops_amb", label:"Ambulatory conversion", grp:"Operation"},{id:"ops_hist", label:"Charge history", grp:"Operation history"},
   {id:"hist_kpi", label:"Operational KPIs history", grp:"Operation history"},{id:"hist_conv", label:"ER & ambulatory history", grp:"Operation history"},{id:"hist_los", label:"LOS history", grp:"Operation history"},{id:"hist_svc", label:"Service lines", grp:"Operation history"},{id:"ops_svc", label:"Service lines", grp:"Operation"},
-  {id:"ia", label:"Revenue drivers", grp:"Informative analysis"},{id:"ia_funnel", label:"Leads → revenue", grp:"Informative analysis"},{id:"ia_stake", label:"Value at stake", grp:"Informative analysis"});
+  {id:"dig", label:"Digital", grp:"Digital"},{id:"ia", label:"Revenue drivers", grp:"Informative analysis"},{id:"ia_funnel", label:"Leads → revenue", grp:"Informative analysis"},{id:"ia_stake", label:"Value at stake", grp:"Informative analysis"});
 PAGES.forEach(p=>{ if(!p.grp) p.grp="Commercial"; });
 { const L=Object.fromEntries(PAGES.map(p=>[p.id,p])), order=[
     ["occ","Occupancy"],["occ_pat","Occupancy"],["occ_inp","Occupancy"],["occ_flow","Occupancy"],
@@ -853,6 +857,7 @@ PAGES.forEach(p=>{ if(!p.grp) p.grp="Commercial"; });
     ["leads","Leads"],["leads_trends","Leads"],["leads_day","Leads"],
     ["ops_kpi","Operation","Operational KPIs"],["ops_er","Operation","ER conversion"],["ops","Operation","Case managers"],["ops_amb","Operation","Ambulatory conversion"],["ops_svc","Operation","Service lines"],["ops_ntl","Operation","LOS · nurse team leaders"],["ops_ch","Operation","By sales channel"],["ops_cases","Operation","Cases"],
     ["h_trends","Commercial history"],["h_team","Commercial history"],["h_acc","Commercial history"],["h_fm","Commercial history"],["ops_hist","Operation history","Case managers history"],["hist_kpi","Operation history","Operational KPIs history"],["hist_conv","Operation history","ER & ambulatory history"],["hist_los","Operation history","LOS history"],["hist_svc","Operation history","Service lines"],
+    ["dig","Digital","Digital overview"],
     ["ia","Informative analysis"],["ia_funnel","Informative analysis"],["ia_stake","Informative analysis"]];
   const np=order.filter(([id])=>L[id]).map(([id,g,lab])=>({...L[id],grp:g,label:lab||L[id].label})); PAGES.length=0; PAGES.push(...np); }
 /* Three separate spaces opened from the home screen. Each space only shows its own pages. */
@@ -862,6 +867,7 @@ const SPACES = {
   leads:{label:"Leads", groups:["Leads"], home:"leads"},
   ops:{label:"Operation", groups:["Operation"], home:"ops_kpi"},
   hist:{label:"History", groups:["Commercial history","Operation history"], home:"h_trends"},
+  digital:{label:"Digital", groups:["Digital"], home:"dig"},
   ia:{label:"Analysis", groups:["Informative analysis"], home:"ia"}
 };
 const spaceOf = id => { const g=(PAGES.find(p=>p.id===id)||{}).grp; return Object.keys(SPACES).find(s=>SPACES[s].groups.includes(g)) || "perf"; };
@@ -993,6 +999,7 @@ function cairoMerge(D){
   const ren=t=>{ (D[t]||[]).forEach(r=>{ if("BU" in r) r.BU=toCity(r.BU); }); };
   Object.keys(D).forEach(t=>{ if(Array.isArray(D[t]) && D[t].length && typeof D[t][0]==="object" && "BU" in D[t][0]) ren(t); });
   (D.Leads||[]).forEach(l=>{ if(l.bu && toCity(l.bu)==="Cairo") l.bu="Cairo"; });
+  (D.Digital_Services||[]).forEach(r=>{ r.City=toCity(r.City); });
   const sum=()=> "sum";
   const M=(t,key,rule)=>{ if(D[t]&&D[t].length) D[t]=mergeRows(D[t],key,rule||sum); };
   M("BU_Channel", r=>[r.Month,r.BU,r.Channel].join("|"), f=>f.startsWith("__")?"keep":"sum");
@@ -1220,6 +1227,13 @@ function _renderChrome(){
     $("#bar").innerHTML = `<h1>${page.label}<small>${sub}</small></h1><div class="filters">${f}<button class="fdone" data-m="fclose">Show results</button></div>`;
     renderMobile(page, sub.replace("Informative analysis · ","")); return;
   }
+  if (state.page==="dig"){
+    const ms=digMonths().slice().reverse(); if(!ms.includes(state.dgm)) state.dgm=ms[0];
+    f = `<label>Month<select data-f="dgm">${ms.map(m=>`<option value="${m}" ${m===state.dgm?"selected":""}>${monthLabel(m)}</option>`).join("")}</select></label>` + sel("City","dgc",["All","Cairo","Alex"]);
+    const sub=`Digital-Pure · ${state.dgm?monthLabel(state.dgm):""}${state.dgc&&state.dgc!=="All"?" · "+state.dgc:""}`;
+    $("#bar").innerHTML = `<h1>${page.label}<small>${sub}</small></h1><div class="filters">${f}<button class="fdone" data-m="fclose">Show results</button></div>`;
+    renderMobile(page, sub.replace("Digital-Pure · ","")); return;
+  }
   if (state.page==="leads_day"){
     const ds=ldayDates(); if(!ds.includes(state.ldd)) state.ldd=ds[0];
     const all=(DB.Leads||[]).filter(l=>l.date);
@@ -1358,7 +1372,8 @@ const TABS_SPACE = {
   leads:[["leads","Leads","leads"],["leads_trends","Trends","trends"],["leads_day","Day","occ"]],
   occ:[["occ","Occupancy","occ"],["occ_pat","Patients","team"],["occ_inp","INP","leads"]],
   ops:[["ops_kpi","KPIs","occ"],["ops_er","ER","leads"],["ops","Case mgrs","team"],["ops_amb","Ambulatory","overview"]],
-  ia:[["ia","Drivers","trends"],["ia_funnel","Funnel","leads"],["ia_stake","At stake","overview"]]
+  ia:[["ia","Drivers","trends"],["ia_funnel","Funnel","leads"],["ia_stake","At stake","overview"]],
+  digital:[["dig","Digital","overview"]]
 };
 function renderMobile(page, sub){
   const live = SOURCE.mode==="live";
@@ -1433,6 +1448,7 @@ function render(){
   if (state.page.startsWith("ops")){ v.innerHTML = ({ops:opsPage,ops_cases:opsCases,ops_hist:opsHist,ops_kpi:opsKpiPage,ops_cmr:opsCmReport,ops_ntl:opsNtl,ops_er:opsEr,ops_amb:opsAmb,ops_ch:opsChannels,ops_svc:histSvc})[state.page](); cardify(v); return; }
   if (state.page==="ch_rep"){ v.innerHTML = chReport(); cardify(v); return; }
   if (state.page.startsWith("hist_")){ v.innerHTML = ({hist_kpi:histKpi,hist_conv:histConv,hist_los:histLos,hist_svc:histSvc})[state.page](); cardify(v); return; }
+  if (state.page==="dig"){ v.innerHTML = digital(); cardify(v); return; }
   if (state.page.startsWith("ia")){ v.innerHTML = ({ia:iaDriversPage,ia_funnel:iaFunnel,ia_stake:iaStake})[state.page](); cardify(v); return; }
   if (state.page.startsWith("occ")){ v.innerHTML = ({occ:occOverview,occ_pat:occPatients,occ_inp:occINP,occ_flow:occFlow})[state.page](); cardify(v); return; }
   if (state.page.startsWith("h_")){ v.innerHTML = ({h_trends:hTrends,h_team:hTeam,h_acc:hAccounts,h_fm:hFM})[state.page](); cardify(v); return; }
@@ -1557,7 +1573,7 @@ function leadBase(){
     (state.lin==="All"||l.intake===state.lin) && (!state.lclean || !l.nonLead));
 }
 function outCounts(rows){ const o={total:rows.length}; OUTCOMES.forEach(k=>o[k]=0); rows.forEach(l=>o[l.outcome]++); 
-  const svc = rows.filter(l=>!l.isINP && l.outcome==="Done"); o.svcDone=svc.length; o.conv=svc.filter(l=>l.converted).length; return o; }
+  const done = rows.filter(l=>l.outcome==="Done"); o.svcDone=done.length; o.dirInp=done.filter(l=>l.isINP).length; o.convSvc=done.filter(l=>!l.isINP&&l.converted).length; o.conv=o.dirInp+o.convSvc; return o; }
 function stack(o){
   const t=o.total||1;
   return `<div class="mix out" title="${OUTCOMES.filter(k=>o[k]).map(k=>`${OUT_LABEL[k]} ${o[k]}`).join(" · ")}">${OUTCOMES.map(k=>o[k]?`<i style="width:${o[k]/t*100}%;background:${OUT_COLOR[k]}"></i>`:"").join("")}</div>`;
@@ -1578,12 +1594,12 @@ function leadsPage(){
     ["Cancel", fmt(o.Cancel), share(o.Cancel,o.total)+" · after operation"],
     ["Rama", fmt(o.Rama), share(o.Rama,o.total)+" · stopped at hotline"],
     ...(o.Closed?[["Closed", fmt(o.Closed), share(o.Closed,o.total)+" of leads"]]:[]),
-    ["Converted to INP", fmt(o.conv), share(o.conv,o.svcDone)+" of done services"]];
+    ["Converted to INP", fmt(o.conv), share(o.conv,o.svcDone)+" of done"]];
   const kpis = `<div class="panel kpis lk" style="grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.map(([l,v,t])=>`<div class="kpi"><h3>${l}</h3><div class="v num">${v}</div><div class="t">${t}</div></div>`).join("")}</div>`;
 
   // Funnel
   const st = [["Leads received",o.total,""],["Reached operation",reached,`${fmt(o.total-reached)} lost at hotline (Rama ${o.Rama}${o.Closed?`, Closed ${o.Closed}`:""}${o.Open?`, no status ${o.Open}`:""})`],
-    ["Service done",o.Done,`${fmt(o.Cancel)} cancelled after operation`],["Converted to INP",o.conv,`${share(o.conv,o.svcDone)} of ${fmt(o.svcDone)} done services (excl. direct INP requests)`]];
+    ["Service done",o.Done,`${fmt(o.Cancel)} cancelled after operation`],["Converted to INP",o.conv,`of ${fmt(o.svcDone)} done · ${fmt(o.dirInp)} direct INP + ${fmt(o.convSvc)} after a service`]];
   const funnel = `<div class="panel funnel" id="leadFunnel">${st.map(([l,v,note],i)=>`<div class="fs">
       <div class="fl"><b>${l}</b><span class="num">${fmt(v)}</span></div>
       <div class="fb"><i style="width:${Math.max(o.total?v/o.total*100:0,.6)}%;opacity:${1-i*.17}"></i></div>
@@ -1638,7 +1654,7 @@ function leadsPage(){
 
   // Services
   const svc = [...groupBy(rows,"service")].map(([s,r])=>({s,...outCounts(r),inp:r.some(l=>l.isINP)})).sort((a,b)=>b.total-a.total);
-  const svcTable = `<div class="sec"><h2>Services requested</h2><p>Conversion = done services followed by an INP admission for the same mobile within ${LEADS_CFG.conversionWindowDays} days</p></div>
+  const svcTable = `<div class="sec"><h2>Services requested</h2><p>Conversion = done requests that ended in INP: INP admission requests, plus services followed by an INP admission for the same mobile within ${LEADS_CFG.conversionWindowDays} days</p></div>
     <div class="panel tbl-wrap"><table><thead><tr><th>Service</th><th>Leads</th><th>Outcome mix</th><th>Done</th><th>Cancel</th><th>Rama</th><th>Converted to INP</th></tr></thead><tbody>
     ${svc.map(x=>`<tr class="click" data-lset="lservice" data-v="${esc(x.s)}"><td class="l name">${esc(x.s)}</td><td class="num">${fmt(x.total)}</td><td>${stack(x)}</td>
       <td class="num">${fmt(x.Done)} <span class="of">${share(x.Done,x.total)}</span></td><td class="num">${fmt(x.Cancel)}</td><td class="num">${fmt(x.Rama+x.Closed)}</td>
@@ -1655,7 +1671,7 @@ function leadsPage(){
   let list = rows;
   if (state.lservice!=="All") list = list.filter(l=>l.service===state.lservice);
   if (state.lreason){ list = list.filter(l=>l.reason===state.lreason && (state.lgrp==="pre" ? (l.outcome==="Rama"||l.outcome==="Closed") : l.outcome==="Cancel")); }
-  if (state.lout!=="All") list = list.filter(l=> state.lout==="INP" ? l.converted : l.outcome===state.lout);
+  if (state.lout!=="All") list = list.filter(l=> state.lout==="INP" ? (l.converted||(l.isINP&&l.outcome==="Done")) : l.outcome===state.lout);
   const q = state.lq.trim().toLowerCase();
   if (q) list = list.filter(l=>(l.name+" "+l.mobile+" "+l.area+" "+l.details).toLowerCase().includes(q));
   list = [...list].sort((a,b)=>(b.date||0)-(a.date||0));
@@ -1668,7 +1684,7 @@ function leadsPage(){
     <div class="panel tbl-wrap"><table class="leads"><thead><tr><th>Date</th><th>Patient</th><th>Mobile</th><th>BU</th><th>Channel</th><th>Service</th><th>Doctor</th><th>Status</th><th>Reason</th><th>INP</th></tr></thead><tbody>
     ${shown.map(l=>`<tr><td class="l num">${l.date?dShort(l.date):"—"}</td><td class="l" dir="auto">${esc(l.name||"—")}</td><td class="l num">${esc(l.mobile)}</td><td class="l">${esc(l.bu)}</td>
       <td class="l">${esc(l.channel)}${l.intake!=="Hotline"?`<span class="tag">${esc(l.intake)}</span>`:""}</td><td class="l" title="${esc(l.details)}">${esc(l.service)}</td><td class="l">${esc(l.doctor)}</td>
-      <td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}
+      <td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted||(l.isINP&&l.outcome==="Done")?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}
     </tbody></table></div>${list.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn more" data-more>Show ${Math.min(100,list.length-shown.length)} more</button></div>`:""}`;
 
   return kpis + fcLeads(rows) + `<div class="sec"><h2>Lead journey</h2><p>Rama = stopped at the hotline · Cancel = cancelled after reaching operation</p></div>` +
@@ -2155,8 +2171,8 @@ function occINP(){
    OPERATION · charge per case (tabs: Ops_Cases, Ops_Benchmark)
    ============================================================ */
 const OPS_TABS = {Ops_Cases:["Month","BU","Case_Manager","Case","MTD_Target","Actual_Charge"], Ops_Benchmark:["Category","Benchmark"],
-  Ops_KPI:["Month","BU","KPI","Actual"], Ops_NTL:["Month","BU","Nurse_Team_Leader","Actual_LOS"], Ops_NTL_Cases:["Month","BU","Nurse_Team_Leader","Case","Actual_LOS"], Ops_ER:["Month","BU","ER_Patients","Actual_Conv"], Ops_LOS:["Month","BU","Actual_LOS","MTD_LOS_Target"], Ops_OPD:["Month","BU","Section","Patients"], Flow_Targets:["Month","Channel","ER_Target"], Ops_Channel_Summary:["Month","BU","Sales_Channel","Cases"], Ops_Service_Lines:["Month","BU","Section","Patients"]};
-const OPS_TEXT = new Set(["Month","As_Of","BU","Case_Manager","Case","New_Old","Entry_Date","Off_Date","Consultant","Grade","Category","Service_Column","KPI","Section","Nurse_Team_Leader","Channel","Sales_Channel","Channel_Source","City"]);
+  Ops_KPI:["Month","BU","KPI","Actual"], Ops_NTL:["Month","BU","Nurse_Team_Leader","Actual_LOS"], Ops_NTL_Cases:["Month","BU","Nurse_Team_Leader","Case","Actual_LOS"], Ops_ER:["Month","BU","ER_Patients","Actual_Conv"], Ops_LOS:["Month","BU","Actual_LOS","MTD_LOS_Target"], Ops_OPD:["Month","BU","Section","Patients"], Flow_Targets:["Month","Channel","ER_Target"], Ops_Channel_Summary:["Month","BU","Sales_Channel","Cases"], Ops_Channel_Grade:["Month","BU","Sales_Channel","Grade","Cases"], Digital_Services:["Month","City","Service"], Ops_Service_Lines:["Month","BU","Section","Patients"]};
+const OPS_TEXT = new Set(["Service","Month","As_Of","BU","Case_Manager","Case","New_Old","Entry_Date","Off_Date","Consultant","Grade","Category","Service_Column","KPI","Section","Nurse_Team_Leader","Channel","Sales_Channel","Channel_Source","City"]);
 const SERV_COLS = [["Hospitality","Hospitality"],["Dr_Visit","Dr visit"],["Lab","Lab"],["Medical_Supervision","Medical supervision"],["Devices","Devices"],["Medical_Procedures","Medical procedures"],["Physiotherapy","Physiotherapy"],["Radiology","Radiology"],["Nursing_Procedures","Nursing procedures"],["Ambulance","Ambulance"]];
 const PKG = [["ICU_Days","ICU","var(--navy)"],["IMCU_Days","IMCU","#7FA6CF"],["Ward_Days","Ward","var(--gold)"],["SN24_Days","Special nurse 24h","#3E8E7E"],["SN12_Days","Special nurse 12h","#9B6FB0"]];
 const BU_ORDER = ["Alex","Cairo"];
@@ -2344,7 +2360,7 @@ function leadsTrends(){
     ["done","Done rate",done,trendPts(done),v=>pctTxt(v),false,true],
     ["lost","Lost at hotline (Rama + Closed)",lost,trendPts(lost),v=>pctTxt(v),true,true],
     ["canc","Cancelled after operation",canc,trendPts(canc),v=>pctTxt(v),true,true],
-    ["conv","Converted to INP (of done services)",conv,trendPts(conv),v=>pctTxt(v),false,true]];
+    ["conv","Converted to INP (of done)",conv,trendPts(conv),v=>pctTxt(v),false,true]];
   const K=cards.some(c=>c[0]===state.ltk)?state.ltk:"vol", KC=cards.find(c=>c[0]===K);
   const cardHtml=`<div class="mcards lt">${cards.map(([key,lab,vals,t,f,bad,isRate])=>`<button class="mcard ${key===K?"on":""}" data-ltk="${key}"><span>${lab}</span><b class="num">${f(vals.at(-1)??0)}</b>
       ${isRate?ptsBadge(t,bad):vBadge(t)}<div class="mspark">${miniArea(vals.map(v=>(v??0)*(isRate?100:1)),bad?"#D64545":"var(--navy)",months.map(mShort),260,64,false)}</div>
@@ -2572,7 +2588,7 @@ function iaFunnel(){
   const months=iaMonths().filter(m=>!iaPartial(m)&&(DB.Leads||[]).some(l=>l.Month===m)); if(months.length<2) return iaBanner()+`<div class="panel empty">The lead funnel needs at least two months that have both leads and revenue.</div>`;
   const labels=months.map(mShort);
   const rows=months.map(m=>{ const L=iaLeads(m), o=outCounts(L), rev=sum(iaRev(m),"Revenue"), inp=sum(iaRev(m),"INP_Volume");
-    const dirInp=L.filter(l=>l.isINP&&l.outcome==="Done").length; return {m,o,rev,inp,dirInp,leadInp:dirInp+o.conv,perLead:o.total?rev/o.total:0,perDone:o.Done?rev/o.Done:0}; });
+    const dirInp=L.filter(l=>l.isINP&&l.outcome==="Done").length; return {m,o,rev,inp,dirInp,leadInp:o.conv,perLead:o.total?rev/o.total:0,perDone:o.Done?rev/o.Done:0}; });
   const idx=v=>{const b=v.find(x=>x); return v.map(x=>b?x/b*100:null);};
   const ch=chart({labels,h:300,lines:[{name:"Leads received",color:"#A3ADB8",values:idx(rows.map(r=>r.o.total)),dash:"5 4"},{name:"Leads done",color:"var(--gold)",values:idx(rows.map(r=>r.o.Done))},{name:"INP from leads",color:"#3E8E7E",values:idx(rows.map(r=>r.leadInp))},{name:"INP admissions",color:"#7FA6CF",values:idx(rows.map(r=>r.inp))},{name:"Revenue",color:"var(--navy)",values:idx(rows.map(r=>r.rev)),width:3.2}],fmtY:v=>Math.round(v)});
   const cDone=pearson(rows.map(r=>r.o.Done),rows.map(r=>r.rev)), cInp=pearson(rows.map(r=>r.leadInp),rows.map(r=>r.inp)), cLeads=pearson(rows.map(r=>r.o.total),rows.map(r=>r.rev));
@@ -2592,7 +2608,7 @@ function stakeItemsAll(){
   // 1. leads lost at hotline / cancelled, last full lead month
   const lm=leadMonths().filter(m=>!leadPartial(m)), m=lm.at(-1);
   const lostVal = (()=>{ if(!m) return null; const L=iaLeads(m), o=outCounts(L), lost=o.Rama+o.Closed+o.Cancel;
-    const inpShare=o.Done?(L.filter(l=>l.isINP&&l.outcome==="Done").length+o.conv)/o.Done:0;
+    const inpShare=o.Done?o.conv/o.Done:0;
     const ops=(DB.Ops_Cases||[]).filter(r=>r.New_Old.toLowerCase()==="new"&&iaBU(r.BU)), inpVal=ops.length?sum(ops,"Actual_Charge")/ops.length:0;
     const hm0=histMonths().filter(x=>(DB.BU_Channel||[]).some(r=>r.Month===x)).at(-1), bc=(DB.BU_Channel||[]).filter(r=>r.Month===hm0), hv=(DB.Hist_Channel||[]).filter(r=>r.Month===hm0);
     const ambVal=(sum(hv,"AMB_Volume")+sum(hv,"ER_Volume"))?sum(bc,"AMB_Rev_Actual")/(sum(hv,"AMB_Volume")+sum(hv,"ER_Volume")):0;   // group average value of an ambulatory / ER case
@@ -2719,7 +2735,7 @@ function opsKpiPage(){
   const npsT=npsM.length?`<div class="panel tbl-wrap"><table class="grid"><thead><tr><th>Department</th>${npsM.map(mm=>`<th>${mShort(mm)}</th>`).join("")}</tr></thead><tbody>${depts.map(d=>`<tr><td class="l name">${d.replace("NPS_","").replace(/_/g," ")}</td>${npsM.map(mm=>{const x=kpiGet(mm,bu,d); return x?`<td>${chip(x.Actual/10)}<div class="tgt2">${(+x.Actual).toFixed(1)} / 10</div></td>`:'<td class="of">·</td>';}).join("")}</tr>`).join("")}</tbody></table></div>`:"";
   const opd=(DB.Ops_OPD||[]).filter(r=>r.Month===m&&(bu==="Group"||r.BU===bu));
   const opdT=opd.length?`<div class="sec"><h2>Ambulatory services (OPD review) · ${esc(opd[0].BU)}</h2></div><div class="panel tbl-wrap"><table><thead><tr><th>Section</th><th>Patients</th><th>Conversion to INP</th><th>Charges vs target</th><th>Charge per case</th></tr></thead><tbody>${opd.map(r=>`<tr><td class="l name">${esc(r.Section)}</td><td class="num"><b class="ach">${r.Patients}</b> <span class="of">${r.Requests} requests</span></td><td class="num">${r.Actual_Conv} <span class="of">/ ${fmtV(r.Target_Conv)}</span></td><td class="num"><b class="ach">${fmt(r.Total_Charge)}</b> <span class="of">/ ${fmt(r.Total_Target_Charge)}</span> ${chip(ratio(r.Total_Charge,r.Total_Target_Charge))}</td><td class="num">${fmt(r.Patients?r.Total_Charge/r.Patients:0)} <span class="of">/ ${fmt(r.Target_Charge_per_Case)}</span></td></tr>`).join("")}</tbody></table></div>`:"";
-  return opsBanner()+`<div class="sec"><h2>Operational KPIs · ${monthLabel(m)} · ${bu==="Group"?"CareHub group":esc(bu)}</h2><p>Lower is better for turnaround, cancellation, mortality and morbidity</p></div><div class="kcards">${cards}</div>
+  return opsBanner()+`<div class="drepbar"><span>Operations report · ${bu==="Alex"?"Alex":"Cairo"} · ${monthLabel(m)}</span><button class="btn" data-oprep="pdf">⬇ PDF</button><button class="btn" data-oprep="xlsx">⬇ Excel</button></div><div class="sec"><h2>Operational KPIs · ${monthLabel(m)} · ${bu==="Group"?"CareHub group":esc(bu)}</h2><p>Lower is better for turnaround, cancellation, mortality and morbidity</p></div><div class="kcards">${cards}</div>
     <div class="sec"><h2>ER: conversion to INP since ${mShort(allM[0])}</h2>${legendHtml([...erLines.map(l=>[l.name,l.color]),["Benchmark 40%","#D64545",1]])}</div>
     <div class="two"><div class="panel chartbox"><h3 class="ct">ER conversion rate</h3>${erChart}</div><div class="panel chartbox"><h3 class="ct">Missed conversions (40% benchmark − actual)</h3>${missBars}</div></div>
     <div class="sec"><h2>Length of stay against target</h2><p>Actual patient-days ÷ MTD LOS target, from the L.O.S reviews</p></div><div class="two"><div class="panel chartbox">${losChart}${legendHtml(losLines.map(l=>[l.name,l.color]))}</div>${losT}</div>
@@ -3318,7 +3334,7 @@ function histKpi(){
 /* ============================================================
    SIGN-IN (secure mode): data comes from the Apps Script service, never from a public sheet
    ============================================================ */
-const SPACE_PERM = {perf:"commercial", occ:"occupancy", leads:"leads", ops:"operation", ia:"analysis", hist:"history"};
+const SPACE_PERM = {perf:"commercial", occ:"occupancy", leads:"leads", ops:"operation", ia:"analysis", hist:"history", digital:"digital"};
 let AUTH = null, API_TABS = null;
 (()=>{ const m=location.hash.match(/^#connect=(https:\/\/script\.google\.com\/[^#\s]+)/); if(m){ try{ localStorage.setItem("carehub_api",decodeURIComponent(m[1])); }catch(e){} history.replaceState(null,"",location.pathname+location.search); } })();
 const apiUrl = () => CONFIG.API_URL || (()=>{ try{ return localStorage.getItem("carehub_api")||""; }catch(e){ return ""; } })();
@@ -4123,7 +4139,7 @@ function leadsDay(){
   const mon=all.filter(l=>l.Month===cycleKey(D)), mdays=new Set(mon.map(l=>isoDate(l.date))).size||1;
   const o=outCounts(L), om=outCounts(mon), avg=k=>om[k]/mdays;
   const vs=(v,a)=>a?`<span class="dl ${v>=a?"up":"down"}">${v>=a?"▲":"▼"} ${Math.abs(Math.round((v-a)/a*100))}%</span> <span class="of">vs avg day (${fmtV1(a)})</span>`:"";
-  const inp=L.filter(l=>l.isINP&&l.outcome==="Done").length, inpAvg=mon.filter(l=>l.isINP&&l.outcome==="Done").length/mdays;
+  const inp=o.conv, inpAvg=om.conv/mdays;
   const card=(lab,v,a,extra="")=>`<div class="panel kcard"><span>${lab}</span><b class="num">${fmt(v)}</b><small>${extra||vs(v,a)}</small></div>`;
   const nav=`<div class="daynav"><button class="btn" ${prev?`data-ldd="${prev}"`:"disabled"}>‹ ${prev?dShort(parseDate(prev)):""}</button>
     <h2>${D.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h2>
@@ -4143,10 +4159,10 @@ function leadsDay(){
   const list=[...L].sort((a,b)=>OUTCOMES.indexOf(a.outcome)-OUTCOMES.indexOf(b.outcome));
   const tbl=`<div class="panel tbl-wrap"><table class="leads"><thead><tr><th>#</th><th>Patient</th><th>Mobile</th><th>Came through</th><th>BU</th><th>Area</th><th>Channel</th><th>Service</th><th>Details</th><th>Type</th><th>Doctor</th><th>Status</th><th>Reason</th><th>INP</th></tr></thead><tbody>
     ${list.map((l,k)=>`<tr><td class="l num">${k+1}</td><td class="l" dir="auto">${esc(l.name||"—")}</td><td class="l num">${esc(l.mobile)}</td><td class="l">${esc(l.intake)}</td><td class="l">${esc(l.bu)}</td><td class="l" dir="auto">${esc(l.area||"")}</td><td class="l">${esc(l.channel)}</td><td class="l">${esc(l.service)}</td>
-      <td class="l" dir="auto" style="max-width:260px;white-space:normal">${esc(l.details||"")}</td><td class="l">${esc(l.type)}</td><td class="l">${esc(l.doctor)}</td><td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.isINP&&l.outcome==="Done"?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="l" dir="auto" style="max-width:260px;white-space:normal">${esc(l.details||"")}</td><td class="l">${esc(l.type)}</td><td class="l">${esc(l.doctor)}</td><td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted||(l.isINP&&l.outcome==="Done")?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}</tbody></table></div>`;
   PDF_ACTIONS.ldayPdf=()=>makePdf({title:"Leads · day report",sub:`${D.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${state.lbu!=="All"?" · "+state.lbu:""}${state.lin!=="All"?" · "+state.lin:""}`,landscape:true,
     kpis:[["Leads",fmt(o.total)],["Done",`${fmt(o.Done)} (${pctTxt(o.total?o.Done/o.total:null)})`],["Converted to INP",fmt(inp)],["Rama",fmt(o.Rama)],["Cancel",fmt(o.Cancel)],["Closed / no status",fmt(o.Closed+o.Open)]],
-    sections:[{h:"Every lead of the day",html:pdfTable(["#","Patient","Mobile","Came through","BU","Channel","Service","Type","Doctor","Status","Reason","INP"],list.map((l,k)=>[k+1,`<span dir="auto">${esc(l.name||"—")}</span>`,esc(l.mobile),l.intake,esc(l.bu),esc(l.channel),esc(l.service),l.type,esc(l.doctor),OUT_LABEL[l.outcome],esc(l.reason),l.isINP&&l.outcome==="Done"?"INP":""]))}]});
+    sections:[{h:"Every lead of the day",html:pdfTable(["#","Patient","Mobile","Came through","BU","Channel","Service","Type","Doctor","Status","Reason","INP"],list.map((l,k)=>[k+1,`<span dir="auto">${esc(l.name||"—")}</span>`,esc(l.mobile),l.intake,esc(l.bu),esc(l.channel),esc(l.service),l.type,esc(l.doctor),OUT_LABEL[l.outcome],esc(l.reason),l.converted||(l.isINP&&l.outcome==="Done")?"INP":""]))}]});
   return nav+kp+`<div class="sec"><h2>Where the day's leads came from</h2></div><div class="two">${bars("Came through","intake")}${bars("Sales channel","channel")}</div>
     <div class="two" style="margin-top:12px">${bars("Business unit","bu")}${bars("Service requested","service")}</div>
     <div class="two" style="margin-top:12px">${bars("Triaging doctor","doctor")}${reasons}</div>
@@ -4337,6 +4353,215 @@ async function drepXlsx(){
   X.writeFile(wb,`CareHub_Commercial_daily_${D.asof||D.m}.xlsx`);
 }
 
+/* ---------- Operations report (PDF + Excel) for one city: INP · ER · ambulatory by service, month by month ---------- */
+const OPREP_PHYSIO_T = 5000;   // report target per physiotherapy case
+const OPREP_LAST = /physio|dialysis/i;   // shown last in the charge-per-case table
+function oprepCity(){ return state.okbu==="Alex"?"Alex":"Cairo"; }
+function oprepData(m, C){
+  C=C||oprepCity();
+  const cyc=cycle(m), run=cyc.frac<1, kv=(mm,k)=>{ const r=kpiGet(mm,C,k); return r&&r.Actual!==""&&r.Actual!=null?{a:+r.Actual,t:r.Target===""||r.Target==null||!+r.Target?null:+r.Target}:null; };
+  // INP: case-manager cases (charge per case on the MTD pace) + LOS review + average LOS (KPI)
+  const inpM=opsMonths().filter(x=>x<=m&&(DB.Ops_Cases||[]).some(r=>r.Month===x&&r.BU===C));
+  const inp=inpM.map(mm=>{ const rs=(DB.Ops_Cases||[]).filter(r=>r.Month===mm&&r.BU===C), g=opsAgg(rs), l=(DB.Ops_LOS||[]).find(r=>r.Month===mm&&r.BU===C), al=kv(mm,"LOS");
+    return {m:mm,n:g.n,newN:g.newN,A:g.A,M:g.M,T:g.T,p:g.p,cpcT:g.avgT,cpc:g.p!=null?g.p*g.avgT:g.cpc,pd:l?losAct(l):g.L,pdT:l?losMtd(l):null,losC:l?+l.Cases||null:null,losOk:l?+l.Cases_Achieved||0:null,avgLos:al}; });
+  // ER: the ER review (Ops_ER), else the KPI tab
+  const erM=[...new Set([...(DB.Ops_ER||[]).filter(r=>r.BU===C).map(r=>r.Month),...kpiMonths().filter(x=>kv(x,"ER_Cases"))])].filter(x=>x<=m).sort();
+  const er=erM.map(mm=>{ const e=(DB.Ops_ER||[]).find(r=>r.Month===mm&&r.BU===C&&+r.ER_Patients);
+    if(e){ const req=+e.ER_Requests||+e.ER_Patients; return {m:mm,cases:+e.ER_Patients,inp:+e.Actual_Conv,tInp:+e.Target_Conv||Math.round(e.ER_Patients*0.4),bm:+e.Conv_Benchmark||0.4,cpc:req?e.Total_Charge/req:null,cpcT:+e.Target_Charge_per_Request||(req&&+e.Total_Target_Charge?e.Total_Target_Charge/req:null),mix:[+e.Mix_ICU||0,+e.Mix_IMCU||0,+e.Mix_Ward||0,(+e.Mix_SN24||0)+(+e.Mix_SN12||0)]}; }
+    const c=kv(mm,"ER_Cases"), i=kv(mm,"ER_INP"), ch=kv(mm,"ER_Charge_per_Case"), cv=kv(mm,"ER_Conversion"); if(!c||!c.a) return null;
+    const bm=cv&&cv.t?cv.t:0.4; return {m:mm,cases:c.a,inp:i?i.a:0,tInp:Math.round(c.a*bm),bm,cpc:ch?ch.a:null,cpcT:ch?ch.t:null,mix:null}; }).filter(Boolean);
+  // Ambulatory totals (KPI) and each service (OPD review)
+  const amM=kpiMonths().filter(x=>x<=m&&kv(x,"AMB_Cases"));
+  const amb=amM.map(mm=>{ const c=kv(mm,"AMB_Cases"), i=kv(mm,"AMB_INP"), ch=kv(mm,"AMB_Charge_per_Case"), cv=kv(mm,"AMB_Conversion"); return {m:mm,cases:c.a,inp:i?i.a:0,bm:cv&&cv.t?cv.t:0.1,cpc:ch?ch.a:null,cpcT:ch?ch.t:null}; }).filter(x=>x.cases);
+  const opd=(DB.Ops_OPD||[]).filter(r=>r.BU===C&&r.Month<=m), svM=[...new Set(opd.map(r=>r.Month))].sort();
+  const svcs=[...groupBy(opd,"Section")].map(([s,rs])=>({s,by:svM.map(mm=>{ const r=rs.filter(x=>x.Month===mm); if(!r.length) return null; const P=sum(r,"Patients");
+      const phy=/physio/i.test(s), cT=phy?OPREP_PHYSIO_T:(sum(r,"Target_Charge_per_Case")/r.length||null);
+      return {P,Rq:sum(r,"Requests"),Cv:sum(r,"Actual_Conv"),Tc:sum(r,"Target_Conv"),Ch:sum(r,"Total_Charge"),Tch:phy?P*OPREP_PHYSIO_T:sum(r,"Total_Target_Charge"),cpc:P?sum(r,"Total_Charge")/P:null,cpcT:cT}; })}))
+    .sort((a,b)=>sum(b.by.filter(Boolean),"Ch")-sum(a.by.filter(Boolean),"Ch"));
+  const svTot=svM.map((mm,i)=>{ const v=svcs.map(s=>s.by[i]).filter(Boolean); if(!v.length) return null; const P=sum(v,"P"),Ch=sum(v,"Ch"),Tch=sum(v,"Tch"), wP=v.filter(x=>x.cpcT).reduce((a,x)=>a+x.P,0); return {P,Rq:sum(v,"Rq"),Cv:sum(v,"Cv"),Tc:sum(v,"Tc"),Ch,Tch,cpc:P?Ch/P:null,cpcT:wP?v.reduce((a,x)=>a+(x.cpcT||0)*x.P,0)/wP:null}; });
+  return {m,C,cyc,run,inp,er,amb,svM,svcs,svTot};
+}
+// trend words: last month vs the month before and vs the average of the 3 before it
+function oprepTrend(vals, months, label, fmtF, higherGood=true){
+  const ix=vals.map((v,i)=>v==null?null:i).filter(i=>i!=null); if(ix.length<2) return "";
+  const li=ix.at(-1), pi=ix.at(-2), v=vals[li], pv=vals[pi], prev3=ix.slice(-4,-1).map(i=>vals[i]), a3=prev3.reduce((a,b)=>a+b,0)/prev3.length;
+  const best=ix.reduce((b,i)=>vals[i]*(higherGood?1:-1)>vals[b]*(higherGood?1:-1)?i:b,ix[0]);
+  const d=pv?(v-pv)/Math.abs(pv):null, d3=a3?(v-a3)/Math.abs(a3):null, w=x=>x==null?"":`<b class="${(x>=0)===higherGood?"up":"down"}">${x>=0?"▲":"▼"} ${Math.abs(Math.round(x*100))}%</b>`;
+  return `<li><b>${label}:</b> ${fmtF(v)} in ${mShort(months[li])} · ${w(d)} vs ${mShort(months[pi])} (${fmtF(pv)}) · ${w(d3)} vs the ${prev3.length}-month average (${fmtF(a3)}) · best month ${mShort(months[best])} (${fmtF(vals[best])})</li>`;
+}
+const opPct=v=>v==null||!isFinite(v)?"—":(v*100).toFixed(1)+"%";
+function oprepBuild(m, C){
+  const D=oprepData(m, C); C=D.C;
+  if(!D.inp.length&&!D.er.length&&!D.amb.length&&!D.svcs.length) throw new Error(`No operations data for ${C} yet`);
+  const sub=`${C} · ${monthLabel(m)} · ${D.run?`day ${Math.round(D.cyc.frac*D.cyc.days)} of ${D.cyc.days}`:"closed month"}${setting("as_of_date")?` · data to ${setting("as_of_date")}`:""}`;
+  const so=mm=>mm===m&&D.run?"<div class='tgt2'>so far</div>":"", ac=(a,t)=>t?chip(a/t):'<span class="of">—</span>';
+  const cN="var(--navy)", cG="var(--gold)", cT="#8A97A8", cR="#D64545";
+  const mk=(labels,o)=>chart({labels:labels.map(mShort),w:560,h:240,...o});
+  const box=(title,ch,leg)=>`<div class="panel chartbox"><h3 class="ct">${title}</h3>${leg?legendHtml(leg):""}${ch}</div>`;
+  const hl=items=>{ const t=items.filter(Boolean).join(""); return t?`<ul class="ohl">${t}</ul>`:""; };
+  const last=a=>a.at(-1), L1=last(D.inp), E1=last(D.er), A1=last(D.amb);
+  // ---- summary
+  const H6=a=>a.slice(-6), dl=(v,p)=>v==null||p==null||!p?"":(()=>{const d=(v-p)/Math.abs(p); return `<span class="dl ${d>=0?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(Math.round(d*100))}%</span>`;})();
+  const card=(tag,lab,a,t,f,ser,prev,pm,note)=>`<div class="ocard"><div class="otag">${tag}</div><div class="olab">${lab}</div>
+      <div class="oval num">${a==null?"—":f(a)}</div><div class="otg">${t?`Target ${f(t)} ${chip(a/t)}`:`<span class="of">${note||"no target"}</span>`}</div>
+      ${t?`<div class="obar"><i style="width:${Math.min(a/t,1)*100}%;background:${a/t>=1?"var(--green)":a/t>=0.8?"var(--amber)":"var(--red)"}"></i></div>`:""}
+      <div class="ofoot">${ser.filter(v=>v!=null).length>1?spark(ser.filter(v=>v!=null),"var(--navy)",150,30):""}<small>${prev!=null?`vs ${mShort(pm)} ${dl(a,prev)}`:""}</small></div>${t&&note?`<div class="onote">${note}</div>`:""}</div>`;
+  const I6=H6(D.inp), E6=H6(D.er), A6=H6(D.amb), pI=D.inp.at(-2), pE=D.er.at(-2), pA=D.amb.at(-2);
+  const cards=[
+    L1&&card("INP","Charge per case",L1.cpc,L1.cpcT,fmtC,I6.map(x=>x.cpc),pI&&pI.cpc,pI&&pI.m,`${L1.n} cases · ${L1.newN} new`),
+    L1&&L1.pdT&&card("INP","Patient-days vs LOS target",L1.pd,L1.pdT,fmt,I6.map(x=>x.pdT?x.pd/x.pdT*100:null),null,null,L1.losC?`${L1.losOk} of ${L1.losC} cases reached their LOS`:""),
+    L1&&L1.avgLos&&card("INP","Average length of stay",L1.avgLos.a,L1.avgLos.t,v=>(+v).toFixed(1)+" d",I6.map(x=>x.avgLos?x.avgLos.a:null),pI&&pI.avgLos&&pI.avgLos.a,pI&&pI.m),
+    L1&&card("INP","Charges vs MTD target",L1.A,L1.M,fmtC,I6.map(x=>x.p),pI&&pI.A,pI&&pI.m,`Month target ${fmtC(L1.T)}`),
+    E1&&card("ER","Conversion to INP",E1.inp/E1.cases,E1.bm,opPct,E6.map(x=>x.inp/x.cases),pE&&pE.inp/pE.cases,pE&&pE.m,`${E1.inp} admitted of ${E1.cases} · short ${Math.max(E1.tInp-E1.inp,0)}`),
+    E1&&card("ER","Charge per case",E1.cpc,E1.cpcT,fmtC,E6.map(x=>x.cpc),pE&&pE.cpc,pE&&pE.m),
+    A1&&card("Ambulatory","Conversion to INP",A1.inp/A1.cases,A1.bm,opPct,A6.map(x=>x.inp/x.cases),pA&&pA.inp/pA.cases,pA&&pA.m,`${A1.inp} admitted of ${A1.cases} · short ${Math.max(Math.round(A1.cases*A1.bm)-A1.inp,0)}`),
+    A1&&card("Ambulatory","Charge per case",A1.cpc,A1.cpcT,fmtC,A6.map(x=>x.cpc),pA&&pA.cpc,pA&&pA.m)].filter(Boolean);
+  const kp=[D.inp.length?oprepTrend(D.inp.map(x=>x.cpc),D.inp.map(x=>x.m),"INP charge per case",fmtC):"",D.er.length?oprepTrend(D.er.map(x=>x.inp/x.cases),D.er.map(x=>x.m),"ER conversion",opPct):"",
+    D.er.length?oprepTrend(D.er.map(x=>x.cpc),D.er.map(x=>x.m),"ER charge per case",fmtC):"",D.amb.length?oprepTrend(D.amb.map(x=>x.inp/x.cases),D.amb.map(x=>x.m),"Ambulatory conversion",opPct):"",
+    D.amb.length?oprepTrend(D.amb.map(x=>x.cpc),D.amb.map(x=>x.m),"Ambulatory charge per case",fmtC):""].join("");
+  const toc=[["1","Inpatient (INP)","Charge per case · cases · patient-days · length of stay",D.inp.length],["2","Emergency (ER)","Patients · admissions · conversion · charge per case · where patients went",D.er.length],
+    ["3","Ambulatory","Patients · conversion · charge per case",D.amb.length],["3","Ambulatory by service","Conversion · charge per case · patients and charges for each service",D.svcs.length]].filter(x=>x[3]);
+  const summary=`<div class="ocover">
+    <div class="sec" style="margin-top:4px"><h2>${C} at a glance · ${monthLabel(m)}${D.run?" so far":""}</h2><p>Actual against target · achieved = actual ÷ target · line = last 6 months</p></div>
+    <div class="ocards">${cards.join("")}</div>
+    ${kp?`<div class="sec"><h2>Key points</h2><p>Last month against the month before and the 3-month average</p></div><ul class="ohl">${kp}</ul>`:""}
+    <div class="sec"><h2>In this report</h2></div><div class="otoc">${toc.map(([n,t,d])=>`<div><b>${n}</b><span><strong>${t}</strong><small>${d}</small></span></div>`).join("")}</div></div>`;
+  // ---- 1 · INP
+  let inpS="";
+  if (D.inp.length){ const M=D.inp.map(x=>x.m);
+    const c1=mk(M,{lines:[{name:"Actual",color:cN,values:D.inp.map(x=>x.cpc)},{name:"Target",color:cT,dash:"4 4",noDots:true,values:D.inp.map(x=>x.cpcT)}],fmtY:fmtC,tipFmt:v=>v==null?"—":fmtC(v)});
+    const c2=mk(M,{bars:[{name:"Cases",color:cN,values:D.inp.map(x=>x.n-x.newN)},{name:"New",color:cG,values:D.inp.map(x=>x.newN)}],fmtY:v=>fmt(v),barLabels:D.inp.map(x=>x.n)});
+    const c3=mk(M,{bars:[{name:"Patient-days",color:cN,values:D.inp.map(x=>x.pd)}],lines:[{name:"MTD LOS target",color:cR,dash:"4 4",values:D.inp.map(x=>x.pdT)}],fmtY:v=>fmt(v),stacked:false});
+    const losM=D.inp.filter(x=>x.avgLos), c4=losM.length>1?mk(losM.map(x=>x.m),{lines:[{name:"Average LOS",color:cN,values:losM.map(x=>x.avgLos.a)},{name:"Target",color:cT,dash:"4 4",noDots:true,values:losM.map(x=>x.avgLos.t)}],fmtY:v=>(+v).toFixed(0),tipFmt:v=>v==null?"—":(+v).toFixed(1),yMax:Math.max(...losM.map(x=>Math.max(x.avgLos.a,x.avgLos.t||0)))*1.2}):"";
+    const tb=`<div class="panel tbl-wrap"><table class="grid"><thead><tr><th>Month</th><th>Cases<div class="tgt2">new</div></th><th>Charges vs MTD target</th><th>Achieved</th><th>Charge per case<div class="tgt2">actual / target</div></th><th>Achieved</th><th>Patient-days<div class="tgt2">actual / MTD target</div></th><th>Achieved</th><th>Reached LOS</th><th>Avg LOS<div class="tgt2">actual / target</div></th></tr></thead><tbody>
+      ${D.inp.map(x=>`<tr><td class="l name">${monthLabel(x.m)}${so(x.m)}</td><td class="num"><b class="ach">${x.n}</b><div class="tgt2">${x.newN} new</div></td><td class="num">${fmt(x.A)} <span class="of">/ ${fmt(x.M)}</span></td><td>${chip(x.p)}</td>
+        <td class="num"><b class="ach">${fmtC(x.cpc)}</b> <span class="of">/ ${fmtC(x.cpcT)}</span></td><td>${ac(x.cpc,x.cpcT)}</td><td class="num">${fmt(x.pd)} <span class="of">/ ${x.pdT?fmt(x.pdT):"—"}</span></td><td>${ac(x.pd,x.pdT)}</td>
+        <td class="num">${x.losC?`${x.losOk} <span class="of">of ${x.losC}</span>`:"—"}</td><td class="num">${x.avgLos?`<b class="ach">${(+x.avgLos.a).toFixed(1)}</b> <span class="of">/ ${x.avgLos.t?(+x.avgLos.t).toFixed(0):"—"}</span>`:'<span class="of">—</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+    inpS=`<div class="pbreak"><div class="rtitle">1 · Inpatient (INP)<small>${C} · charge per case and length of stay · ${monthLabel(M[0])} to ${monthLabel(m)}</small></div>
+      ${hl([oprepTrend(D.inp.map(x=>x.cpc),M,"Charge per case",fmtC),oprepTrend(D.inp.map(x=>x.p),M,"Charges vs MTD target",pctTxt),oprepTrend(D.inp.map(x=>x.pdT?x.pd/x.pdT:null),M,"Patient-days vs LOS target",pctTxt),losM.length>1?oprepTrend(losM.map(x=>x.avgLos.a),losM.map(x=>x.m),"Average LOS",v=>(+v).toFixed(1)+" days"):"",oprepTrend(D.inp.map(x=>x.n),M,"Cases",v=>fmt(v))])}
+      <div class="two">${box("Charge per case · actual and target",c1,[["Actual",cN],["Target",cT,1]])}${box("INP cases per month",c2,[["Continuing",cN],["New",cG]])}</div>
+      <div class="two" style="margin-top:12px">${box("Patient-days against the MTD LOS target",c3,[["Patient-days",cN],["MTD LOS target",cR,1]])}${c4?box("Average length of stay (days)",c4,[["Actual",cN],["Target",cT,1]]):""}</div>
+      <div class="sec"><h2>INP month by month</h2><p>Charge per case = achievement × average target per case, so a running month is compared on its pace</p></div>${tb}</div>`; }
+  // ---- 2 · ER
+  let erS="";
+  if (D.er.length){ const M=D.er.map(x=>x.m);
+    const c1=mk(M,{bars:[{name:"ER patients",color:"#C9D6E3",values:D.er.map(x=>x.cases)},{name:"Admitted",color:cN,values:D.er.map(x=>x.inp)}],lines:[{name:"Target admitted",color:cR,dash:"4 4",values:D.er.map(x=>x.tInp)}],stacked:false,fmtY:v=>fmt(v),barLabels:D.er.map(x=>`${x.inp}/${x.cases}`)});
+    const c2=mk(M,{lines:[{name:"Conversion",color:cN,values:D.er.map(x=>x.inp/x.cases*100)},{name:"Target",color:cR,dash:"4 4",noDots:true,values:D.er.map(x=>x.bm*100)}],fmtY:v=>Math.round(v)+"%",tipFmt:v=>v==null?"—":v.toFixed(1)+"%",yMax:60});
+    const c3=mk(M,{lines:[{name:"Actual",color:cN,values:D.er.map(x=>x.cpc)},{name:"Target",color:cT,dash:"4 4",noDots:true,values:D.er.map(x=>x.cpcT)}],fmtY:fmtC,tipFmt:v=>v==null?"—":fmtC(v)});
+    const mixed=D.er.filter(x=>x.mix&&x.mix.some(v=>v)), c4=mixed.length?mk(mixed.map(x=>x.m),{bars:[["ICU","#0B2C4F"],["IMCU","#3E6E9E"],["Ward",cG],["Special nurse","#3E8E7E"]].map(([n,c],k)=>({name:n,color:c,values:mixed.map(x=>x.mix[k])})),fmtY:v=>fmt(v)}):"";
+    const tb=`<div class="panel tbl-wrap"><table class="grid"><thead><tr><th>Month</th><th>ER patients</th><th>Admitted<div class="tgt2">actual / target</div></th><th>Conversion<div class="tgt2">target</div></th><th>Achieved</th><th>Short of target</th><th>Charge per case<div class="tgt2">actual / target</div></th><th>Achieved</th>${mixed.length?"<th>Admitted to<div class='tgt2'>ICU · IMCU · Ward · SN</div></th>":""}</tr></thead><tbody>
+      ${D.er.map(x=>`<tr><td class="l name">${monthLabel(x.m)}${so(x.m)}</td><td class="num"><b class="ach">${fmt(x.cases)}</b></td><td class="num"><b class="ach">${x.inp}</b> <span class="of">/ ${x.tInp}</span></td><td class="num"><b class="ach">${opPct(x.inp/x.cases)}</b><div class="tgt2">${Math.round(x.bm*100)}%</div></td><td>${chip(x.inp/x.cases/x.bm)}</td>
+        <td class="num">${Math.max(x.tInp-x.inp,0)}</td><td class="num"><b class="ach">${fmtC(x.cpc)}</b> <span class="of">/ ${fmtC(x.cpcT)}</span></td><td>${ac(x.cpc,x.cpcT)}</td>${mixed.length?`<td class="num">${x.mix&&x.mix.some(v=>v)?x.mix.join(" · "):'<span class="of">—</span>'}</td>`:""}</tr>`).join("")}
+      ${(()=>{ const c=sum(D.er,"cases"),i=sum(D.er,"inp"),t=sum(D.er,"tInp"); return `<tr class="total"><td class="l">All months</td><td class="num">${fmt(c)}</td><td class="num">${fmt(i)} / ${fmt(t)}</td><td class="num">${opPct(i/c)}</td><td>${chip(i/t)}</td><td class="num">${fmt(Math.max(t-i,0))}</td><td></td><td></td>${mixed.length?"<td></td>":""}</tr>`; })()}</tbody></table></div>`;
+    erS=`<div class="pbreak"><div class="rtitle">2 · Emergency (ER)<small>${C} · patients, admissions, conversion and charge per case · ${monthLabel(M[0])} to ${monthLabel(m)}</small></div>
+      ${hl([oprepTrend(D.er.map(x=>x.inp/x.cases),M,"Conversion",opPct),oprepTrend(D.er.map(x=>x.cases),M,"ER patients",v=>fmt(v)),oprepTrend(D.er.map(x=>x.inp),M,"Admitted to INP",v=>fmt(v)),oprepTrend(D.er.map(x=>x.cpc),M,"Charge per case",fmtC)])}
+      <div class="two">${box("ER patients and how many were admitted",c1,[["ER patients","#C9D6E3"],["Admitted",cN],["Target admitted",cR,1]])}${box("Conversion to INP",c2,[["Conversion",cN],["Target",cR,1]])}</div>
+      <div class="two" style="margin-top:12px">${box("ER charge per case",c3,[["Actual",cN],["Target",cT,1]])}${c4?box("Where the admitted ER patients went",c4,[["ICU","#0B2C4F"],["IMCU","#3E6E9E"],["Ward",cG],["Special nurse","#3E8E7E"]]):""}</div>
+      <div class="sec"><h2>ER month by month</h2></div>${tb}</div>`; }
+  // ---- 3 · Ambulatory
+  let amS="";
+  if (D.amb.length||D.svcs.length){ const M=D.amb.map(x=>x.m), SM=D.svM;
+    const c1=D.amb.length?mk(M,{bars:[{name:"Patients",color:"#C9D6E3",values:D.amb.map(x=>x.cases)},{name:"Admitted",color:cN,values:D.amb.map(x=>x.inp)}],stacked:false,fmtY:v=>fmt(v),barLabels:D.amb.map(x=>`${x.inp}/${x.cases}`)}):"";
+    const c2=D.amb.length?mk(M,{lines:[{name:"Conversion",color:cN,values:D.amb.map(x=>x.inp/x.cases*100)},{name:"Target",color:cR,dash:"4 4",noDots:true,values:D.amb.map(x=>x.bm*100)}],fmtY:v=>v.toFixed(0)+"%",tipFmt:v=>v==null?"—":v.toFixed(1)+"%",yMax:Math.max(15,...D.amb.map(x=>x.inp/x.cases*100))*1.15}):"";
+    const c3=D.amb.length?mk(M,{lines:[{name:"Actual",color:cN,values:D.amb.map(x=>x.cpc)},{name:"Target",color:cT,dash:"4 4",noDots:true,values:D.amb.map(x=>x.cpcT)}],fmtY:fmtC,tipFmt:v=>v==null?"—":fmtC(v)}):"";
+    const pal=["#0B2C4F",cG,"#3E8E7E","#3E6E9E","#C0392B","#8E6BBF","#7A8B99","#D4A017","#5DADE2"];
+    const c4=SM.length?mk(SM,{bars:D.svcs.map((s,k)=>({name:s.s,color:pal[k%pal.length],values:s.by.map(x=>x?x.P:0)})),fmtY:v=>fmt(v)}):"";
+    const tbT=D.amb.length?`<div class="panel tbl-wrap"><table class="grid"><thead><tr><th>Month</th><th>Patients</th><th>Admitted<div class="tgt2">actual / target</div></th><th>Conversion<div class="tgt2">target</div></th><th>Achieved</th><th>Charge per case<div class="tgt2">actual / target</div></th><th>Achieved</th></tr></thead><tbody>
+      ${D.amb.map(x=>`<tr><td class="l name">${monthLabel(x.m)}${so(x.m)}</td><td class="num"><b class="ach">${fmt(x.cases)}</b></td><td class="num"><b class="ach">${x.inp}</b> <span class="of">/ ${Math.round(x.cases*x.bm)}</span></td><td class="num"><b class="ach">${opPct(x.inp/x.cases)}</b><div class="tgt2">${Math.round(x.bm*100)}%</div></td><td>${chip(x.inp/x.cases/x.bm)}</td><td class="num"><b class="ach">${fmtC(x.cpc)}</b> <span class="of">/ ${fmtC(x.cpcT)}</span></td><td>${ac(x.cpc,x.cpcT)}</td></tr>`).join("")}</tbody></table></div>`:"";
+    // each service: one table for conversion, one for charge per case, one for patients and charges
+    const head=`<thead><tr><th>Service</th>${SM.map(mm=>`<th>${mShort(mm)}${so(mm)}</th>`).join("")}<th>All months</th></tr></thead>`;
+    const allOf=s=>{ const v=s.by.filter(Boolean); const P=sum(v,"P"),Ch=sum(v,"Ch"),Tch=sum(v,"Tch"), wP=v.filter(x=>x.cpcT).reduce((a,x)=>a+x.P,0); return {P,Rq:sum(v,"Rq"),Cv:sum(v,"Cv"),Tc:sum(v,"Tc"),Ch,Tch,cpc:P?Ch/P:null,cpcT:wP?v.reduce((a,x)=>a+(x.cpcT||0)*x.P,0)/wP:null}; };
+    const convCell=x=>x&&x.P?`<td><b class="ach">${opPct(x.Cv/x.P)}</b><div class="tgt2">${x.Cv} of ${x.P} · target ${fmtV1(x.Tc)}</div>${x.Tc?chip(x.Cv/x.Tc):""}</td>`:'<td class="of">—</td>';
+    const cpcCell=x=>x&&x.P?`<td><b class="ach">${fmtC(x.cpc)}</b><div class="tgt2">target ${fmtC(x.cpcT)}</div>${x.cpcT?chip(x.cpc/x.cpcT):""}</td>`:'<td class="of">—</td>';
+    const volCell=x=>x?`<td><b class="ach">${fmt(x.P)}</b><div class="tgt2">${fmt(x.Rq)} requests</div><div class="tgt2">${fmtC(x.Ch)} / ${fmtC(x.Tch)}</div>${x.Tch?chip(x.Ch/x.Tch):""}</td>`:'<td class="of">—</td>';
+    const tot={s:"Total",by:D.svTot};
+    const svT=(ttl,cell,note,order)=>SM.length?`<div class="sec"><h2>${ttl}</h2>${note?`<p>${note}</p>`:""}</div><div class="panel tbl-wrap"><table class="grid svc">${head}<tbody>
+      ${(order||D.svcs).map(s=>`<tr><td class="l name">${esc(s.s)}</td>${s.by.map(cell).join("")}${cell(allOf(s))}</tr>`).join("")}
+      <tr class="total"><td class="l">All services</td>${tot.by.map(cell).join("")}${cell(allOf(tot))}</tr></tbody></table></div>`:"";
+    // per-service trend lines
+    const svHl=D.svcs.map(s=>{ const v=s.by.map(x=>x&&x.P?x.Cv/x.P:null), c=s.by.map(x=>x&&x.P?x.cpc:null), ok=v.filter(z=>z!=null).length>1; if(!ok) return "";
+      const li=s.by.map((x,i)=>x?i:null).filter(i=>i!=null).at(-1), x=s.by[li];
+      return `<li><b>${esc(s.s)}:</b> ${mShort(SM[li])} conversion ${opPct(x.Cv/x.P)} (${x.Cv} of ${x.P}, target ${fmtV1(x.Tc)}) · charge per case ${fmtC(x.cpc)} vs ${fmtC(x.cpcT)} target${(()=>{const pi=s.by.map((y,i)=>y&&i<li?i:null).filter(i=>i!=null).at(-1); if(pi==null) return ""; const y=s.by[pi], d=y.cpc?(x.cpc-y.cpc)/y.cpc:null; return d==null?"":` · <b class="${d>=0?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(Math.round(d*100))}%</b> vs ${mShort(SM[pi])}`;})()}</li>`; }).join("");
+    amS=`<div class="pbreak"><div class="rtitle">3 · Ambulatory<small>${C} · conversion and charge per case, in total and by service</small></div>
+      ${hl([D.amb.length?oprepTrend(D.amb.map(x=>x.inp/x.cases),M,"Conversion",opPct):"",D.amb.length?oprepTrend(D.amb.map(x=>x.cases),M,"Patients",v=>fmt(v)):"",D.amb.length?oprepTrend(D.amb.map(x=>x.cpc),M,"Charge per case",fmtC):""])}
+      ${D.amb.length?`<div class="two">${box("Ambulatory patients and how many were admitted",c1,[["Patients","#C9D6E3"],["Admitted",cN]])}${box("Conversion to INP",c2,[["Conversion",cN],["Target",cR,1]])}</div>
+      <div class="two" style="margin-top:12px">${box("Ambulatory charge per case",c3,[["Actual",cN],["Target",cT,1]])}${c4?box("Patients by service",c4,D.svcs.map((s,k)=>[s.s,pal[k%pal.length]])):""}</div>
+      <div class="sec"><h2>Ambulatory month by month</h2><p>All ambulatory patients, from the KPI tab</p></div>${tbT}`:""}</div>
+      ${SM.length?`<div class="pbreak"><div class="rtitle">3 · Ambulatory by service<small>${C} · ${monthLabel(SM[0])} to ${monthLabel(SM.at(-1))} · from the OPD reviews</small></div>
+      ${svHl?`<ul class="ohl">${svHl}</ul>`:""}
+      ${svT("Conversion to INP by service","convCell"&&convCell,"Admitted ÷ patients · the chip compares the admissions with the service target")}
+      ${svT("Charge per case by service",cpcCell,`Charges ÷ patients against the service target per case · physiotherapy target ${fmt(OPREP_PHYSIO_T)} per case`,[...D.svcs.filter(s=>!OPREP_LAST.test(s.s)),...D.svcs.filter(s=>OPREP_LAST.test(s.s))])}
+      ${svT("Patients and charges by service",volCell,"Patients, requests and charges against the charge target")}</div>`:""}`; }
+  const body=summary+inpS+erS+amS;
+  const styles=([...document.querySelectorAll("style")].map(s=>s.outerHTML).join("")).replace(/@media\s*\([^{]*max-width[^{]*\{/g,"@media (max-width:1px){")+[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>l.outerHTML).join("");
+  const extra=`<style>@page{size:A4 portrait;margin:16mm 9mm 13mm 9mm}
+    html,body{background:#fff!important;margin:0!important;padding:0!important;display:block!important;overflow:visible!important;height:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #view.rptwrap{width:1180px;max-width:none!important;margin:0 auto!important;padding:24px 0 60px!important;box-sizing:border-box}
+    .rbar{position:sticky;top:0;z-index:50;background:#0B2C4F;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;font:600 14px Arial,sans-serif}
+    .rbar button{display:inline-block!important;font:600 14px Arial,sans-serif;background:#E9A45F;color:#0B2C4F;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+    @media print{ .rbar{display:none!important} #view.rptwrap{width:320mm;zoom:.6;padding:0!important;margin:0!important} }
+    #view .two{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}
+    #view .panel,#view .tbl-wrap,#view .chartbox{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}
+    #view .chartbox svg{width:100%;height:auto}#view .chartbox .ct{margin:2px 0 6px;font-size:15px}
+    #view table{width:100%!important;margin:0 auto}
+    #view .sec{margin-top:20px}
+    .rhead{background:#0B2C4F;color:#fff;border-radius:14px;padding:18px 24px;display:flex;align-items:center;gap:20px;margin-bottom:18px}.rhead img{height:62px}.rhead h1{margin:0;font-size:28px;color:#fff}.rhead p{margin:4px 0 0;color:#C9D6E3;font-size:15px}.rhead .d{margin-left:auto;text-align:right;color:#C9D6E3;font-size:13px}
+    .pbreak{break-before:page;page-break-before:always}
+    .rtitle{background:#F1F4F8;border-left:8px solid var(--gold);border-radius:12px;padding:14px 20px;font-size:30px;font-weight:700;color:var(--navy);margin:0 0 14px}.rtitle small{display:block;font-size:15px;font-weight:500;color:var(--muted);margin-top:4px}
+    .panel,.chartbox,tr,.sec,.ohl li{break-inside:avoid;page-break-inside:avoid}.sec{break-after:avoid}
+    .ohl{margin:0 0 14px;padding:12px 18px 12px 34px;background:#FBF6EF;border:1px solid #F0E2CC;border-radius:12px;font-size:15px;line-height:1.7;color:var(--navy)}
+    .ohl b.up{color:var(--green)}.ohl b.down{color:var(--red)}
+    .ocards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .ocard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;box-shadow:0 1px 3px rgba(11,44,79,.06);display:flex;flex-direction:column;gap:6px;break-inside:avoid}
+    .otag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--navy);border-radius:999px;padding:3px 10px}
+    .ocard:nth-child(n+5) .otag{background:var(--gold);color:var(--navy)}
+    .olab{font-size:15px;font-weight:600;color:var(--muted)}.oval{font-size:32px;font-weight:800;color:var(--navy);line-height:1.1}
+    .otg{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+    .obar{height:7px;background:#EEF2F6;border-radius:999px;overflow:hidden}.obar i{display:block;height:100%;border-radius:999px}
+    .ofoot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.ofoot small{font-size:13px;color:var(--muted);white-space:nowrap}
+    .ofoot .dl.up{color:var(--green);font-weight:700}.ofoot .dl.down{color:var(--red);font-weight:700}
+    .onote{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+    .otoc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.otoc>div{display:flex;gap:14px;align-items:center;background:#F6F8FB;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+    .otoc b{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+    .otoc strong{display:block;font-size:16px;color:var(--navy)}.otoc small{font-size:13px;color:var(--muted)}
+    #view td,#view th{text-align:center!important;vertical-align:middle}#view td.l{text-align:left!important}
+    table.svc td{padding:7px 4px}table.svc .chip{margin-top:3px}
+    .tbl-wrap{overflow:visible!important}table{width:100%}
+    #view button,#view .btn{display:none!important}
+    @media screen{ html,body{background:#E9EDF2!important} #view.rptwrap{background:#fff;padding:24px 28px 60px!important;margin:18px auto!important;box-shadow:0 4px 24px rgba(0,0,0,.08);border-radius:10px} }</style>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>CareHub · Operations report · ${esc(C)} · ${esc(monthLabel(m))}</title>${styles}${extra}</head><body>
+    <div class="rbar">Operations report · ${esc(sub)} <button onclick="window.print()">🖨 Print / Save as PDF</button></div>
+    <div id="view" class="rptwrap"><div class="rhead"><img src="data:image/png;base64,${LOGO}" alt="CareHub"><div><h1>Operations report · ${esc(C)}</h1><p>${sub} · INP, ER and ambulatory · target and actual</p></div><div class="d">Generated ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}<br>Source: Analysis Database</div></div>
+    ${body}</div><script>setTimeout(()=>window.print(),1200);<\/script></body></html>`;
+}
+function oprepPdf(){
+  const m=state.okm||kpiMonths().at(-1); if(!m) return toast("No operations data yet");
+  const w=window.open("","_blank");
+  if (!w){ toast("The browser blocked the report tab. Allow pop-ups for this page and try again."); return; }
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Preparing the report…</title><body style="font-family:Arial,sans-serif;color:#0B2C4F;display:flex;align-items:center;justify-content:center;height:90vh;font-size:18px">Preparing the operations report…</body>`);
+  setTimeout(()=>{ try{ const doc=oprepBuild(m); w.document.open(); w.document.write(doc); w.document.close(); }
+    catch(e){ console.error(e); w.document.body.innerHTML=`<div style="padding:40px;font-family:Arial,sans-serif"><h2 style="color:#C0392B">The report could not be built</h2><p>${esc(String(e&&e.message||e))}</p></div>`; } },60);
+}
+async function oprepXlsx(){
+  const m=state.okm||kpiMonths().at(-1); if(!m) return toast("No operations data yet");
+  const D=oprepData(m); let X; try{ X=await loadXLSX(); }catch(e){ return toast(e.message); }
+  const r3=v=>v==null||!isFinite(v)?null:Math.round(v*1000)/1000, r0=v=>v==null||!isFinite(v)?null:Math.round(v);
+  const info=[[`CareHub · Operations report · ${D.C}`],["Month",monthLabel(m)],["Data to",setting("as_of_date")||""],["Generated",new Date().toLocaleString("en-GB")],[]];
+  const s1=[...info,["Month","Cases","New cases","Charges","MTD target","Achieved %","Charge per case","Target charge per case","Charge per case %","Patient-days","MTD LOS target","Patient-days %","Cases reached LOS","LOS cases","Average LOS","LOS target"]];
+  D.inp.forEach(x=>s1.push([monthLabel(x.m),x.n,x.newN,r0(x.A),r0(x.M),r3(x.p),r0(x.cpc),r0(x.cpcT),r3(ratio(x.cpc,x.cpcT)),r0(x.pd),r0(x.pdT),r3(ratio(x.pd,x.pdT)),x.losOk,x.losC,x.avgLos?x.avgLos.a:null,x.avgLos?x.avgLos.t:null]));
+  const s2=[["Month","ER patients","Admitted","Target admitted","Conversion %","Target conversion %","Achieved %","Short of target","Charge per case","Target charge per case","Charge per case %","ICU","IMCU","Ward","Special nurse"]];
+  D.er.forEach(x=>s2.push([monthLabel(x.m),x.cases,x.inp,x.tInp,r3(x.inp/x.cases),x.bm,r3(x.inp/x.cases/x.bm),Math.max(x.tInp-x.inp,0),r0(x.cpc),r0(x.cpcT),r3(ratio(x.cpc,x.cpcT)),...(x.mix||[null,null,null,null])]));
+  const s3=[["Month","Patients","Admitted","Target admitted","Conversion %","Target conversion %","Achieved %","Charge per case","Target charge per case","Charge per case %"]];
+  D.amb.forEach(x=>s3.push([monthLabel(x.m),x.cases,x.inp,Math.round(x.cases*x.bm),r3(x.inp/x.cases),x.bm,r3(x.inp/x.cases/x.bm),r0(x.cpc),r0(x.cpcT),r3(ratio(x.cpc,x.cpcT))]));
+  const s4=[["Service","Month","Patients","Requests","Admitted","Target admitted","Conversion %","Admitted vs target %","Charges","Target charges","Charges %","Charge per case","Target charge per case","Charge per case %"]];
+  [...D.svcs,{s:"All services",by:D.svTot}].forEach(s=>s.by.forEach((x,i)=>{ if(x) s4.push([s.s,monthLabel(D.svM[i]),x.P,x.Rq,x.Cv,r3(x.Tc),r3(x.P?x.Cv/x.P:null),r3(x.Tc?x.Cv/x.Tc:null),r0(x.Ch),r0(x.Tch),r3(ratio(x.Ch,x.Tch)),r0(x.cpc),r0(x.cpcT),r3(ratio(x.cpc,x.cpcT))]); }));
+  const wb=X.utils.book_new(), add=(rows,name,widths,hr=0)=>{ const ws=X.utils.aoa_to_sheet(rows); ws["!cols"]=widths.map(w=>({wch:w})); const head=rows[hr];
+    for (let r=hr+1;r<rows.length;r++) (rows[r]||[]).forEach((v,cI)=>{ if(typeof v!=="number") return; const ref=X.utils.encode_cell({r,c:cI}); if(!ws[ref]) return; ws[ref].z=/%/.test(String(head[cI]||""))?"0.0%":(Number.isInteger(v)?"#,##0":"#,##0.0"); });
+    ws["!freeze"]={xSplit:1,ySplit:hr+1}; X.utils.book_append_sheet(wb,ws,name); };
+  add(s1,"INP",[12,...Array(15).fill(13)],5); add(s2,"ER",[12,...Array(14).fill(13)]); if(s3.length>1) add(s3,"Ambulatory",[12,...Array(9).fill(13)]); if(s4.length>1) add(s4,"Ambulatory by service",[22,12,...Array(12).fill(13)]);
+  X.writeFile(wb,`CareHub_Operations_${D.C}_${m}.xlsx`);
+}
+
 /* ---------- Occupancy · diagnosis analysis (free text → conditions; one patient can have several) ---------- */
 const DX_TERMS = [
   ["Septic shock / sepsis",/septic|sepsis|urosepsis/i],["Pneumonia / chest infection",/pneumon|chest infection|lrti|aspiration/i],["UTI",/\buti\b|urinary tract/i],
@@ -4366,6 +4591,88 @@ function dxAnalysis(P, daysIn){
       <td class="num">${avgDays(r.L)??"—"}</td><td class="num">${(()=>{const d=r.L.map(daysIn).filter(x=>x!=null); return d.length?Math.max(...d):"—";})()}</td></tr>`).join("")}
     <tr class="total"><td class="l">Patients with a diagnosis</td><td class="num">${withDx.length}</td><td class="num">100%</td>${lv.map(l=>`<td class="num">${withDx.filter(p=>p.Level===l).length}</td>`).join("")}${bus.map(b=>`<td class="num">${withDx.filter(p=>p.BU===b).length}</td>`).join("")}<td class="num">${avgDays(withDx)??"—"}</td><td></td></tr></tbody></table></div>`;
   return `<div class="sec"><h2>Diagnosis analysis</h2><p>${withDx.length} of ${P.length} patients have a diagnosis${none?` · ${none} not recorded`:""} · a patient can count under more than one condition · click a row to list its patients</p></div>${tbl}`;
+}
+
+/* ============================================================
+   DIGITAL DASHBOARD: Digital-Pure on its own
+   services (ER · Dr Visit · Ambulatory) from Digital_Services; INP from BU_Channel;
+   case mix, length of stay and charge per case from the name-free case summary (Ops_Channel_Grade)
+   ============================================================ */
+const DIG_SV = [["ER","ER"],["Dr Visit","Dr visit"],["Ambulatory","Ambulatory"]];
+const digSvc = s => { const k=String(s||"").toLowerCase(); return /amb/.test(k)?"Ambulatory":/(dr|doctor|visit|كشف)/.test(k)?"Dr Visit":/(^er$|\ber\b|emerg|urgent|طوار)/.test(k)?"ER":null; };
+const isDig = c => normCh(c)==="Digital-Pure";
+const digCity = r => toCity(r.City||r.BU||r.Region);
+function digMonths(){
+  const s=new Set([...(DB.Digital_Services||[]).map(r=>r.Month),...(DB.BU_Channel||[]).filter(r=>isDig(r.Channel)).map(r=>r.Month),...(DB.Ops_Channel_Grade||[]).filter(r=>isDig(r.Sales_Channel)).map(r=>r.Month)]);
+  return [...s].filter(Boolean).sort();
+}
+function digData(m, city){
+  const inC = r => city==="All" || digCity(r)===city;
+  const c=cycle(m), fr=Math.min(1,Math.max(0,(DB.BU_Channel||[]).find(r=>r.Month===m&&r.__frac!=null)?.__frac ?? c.frac));
+  const sv=(DB.Digital_Services||[]).filter(r=>r.Month===m&&inC(r));
+  const S=Object.fromEntries(DIG_SV.map(([k])=>{ const rs=sv.filter(r=>digSvc(r.Service)===k), g=f=>sum(rs,f);
+    const vol=g("Volume"), can=g("Cancelled"), conv=g("Converted_INP"), vT=g("Volume_Target"), rT=g("Revenue_Target");
+    return [k,{has:rs.length>0, vol, rev:g("Revenue"), conv, can, vT, vM:vT*fr, rT, rM:rT*fr, convR:vol?conv/vol:null, canR:(vol+can)?can/(vol+can):null}]; }));
+  const bc=(DB.BU_Channel||[]).filter(r=>r.Month===m&&isDig(r.Channel)&&inC(r)), b=bc.length?buAgg(bc):null;
+  const og=(DB.Ops_Channel_Grade||[]).filter(r=>r.Month===m&&isDig(r.Sales_Channel)&&inC(r));
+  const grades=[...groupBy(og,"Grade")].map(([k,rs])=>{ const x={k, n:sum(rs,"Cases"), nw:sum(rs,"New_Cases"), T:sum(rs,"Target_Charge"), NT:sum(rs,"New_Target_Charge"), M:sum(rs,"MTD_Target"), A:sum(rs,"Actual_Charge"), L:sum(rs,"LOS"),
+      lc:sum(rs,"LOS_Cases"), la:sum(rs,"Actual_LOS"), lt:sum(rs,"LOS_Target"), lm:sum(rs,"MTD_LOS_Target")};
+    x.p=ratio(x.A,x.M); x.gT=x.nw?x.NT/x.nw:(x.n?x.T/x.n:0); x.cpc=(x.p??0)*x.gT; x.los=x.lc?x.la/x.lc:null; return x; }).sort((a,b)=>b.n-a.n);
+  const t={n:sum(grades,"n"), nw:sum(grades,"nw"), T:sum(grades,"T"), NT:sum(grades,"NT"), M:sum(grades,"M"), A:sum(grades,"A"), lc:sum(grades,"lc"), la:sum(grades,"la"), lm:sum(grades,"lm"), lt:sum(grades,"lt")};
+  t.p=ratio(t.A,t.M); t.gT=t.nw?t.NT/t.nw:(t.n?t.T/t.n:0); t.cpc=(t.p??0)*t.gT; t.raw=t.n?t.A/t.n:0; t.los=t.lc?t.la/t.lc:null; t.losT=t.lc?t.lt/t.lc:null;
+  return {m, fr, run:fr<1, S, b, grades, t, hasSvc:sv.length>0};
+}
+function digital(){
+  const ms=digMonths(); if(!ms.length) return `<div class="panel empty">No Digital data yet. Fill the Digital_Services tab in the sheet.</div>`;
+  if(!ms.includes(state.dgm)) state.dgm=ms.at(-1);
+  const city=state.dgc||"All", D=digData(state.dgm, city), pm=prevMonth(state.dgm), P=ms.includes(pm)?digData(pm, city):null;
+  const vs=(a,b,money)=>b==null||!b?"":`<span class="dl ${a>=b?"up":"down"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}%</span> <span class="of">vs ${mShort(pm)}${D.run?" (full month)":""} ${money?fmtC(b):fmt(b)}</span>`;
+  const tgt=(a,mtd,full,f)=>full?`<span class="of">/ ${f(mtd)} MTD</span> ${chip(ratio(a,mtd))}<div class="tgt2">Target ${f(full)}</div>`:"";
+  // 1 · the three services
+  const card=([k,lab])=>{ const x=D.S[k], p=P&&P.S[k];
+    if(!x.has) return `<div class="panel bu"><header><b>${lab}</b></header><div class="of" style="padding:18px 0">No ${lab} row in Digital_Services for ${monthLabel(D.m)}.</div></div>`;
+    return `<div class="panel bu"><header><b>${lab}</b>${x.vT?chip(ratio(x.vol,x.vM)):""}</header>
+      <dl class="num">
+        <dt>Volume</dt><dd><b class="ach">${fmt(x.vol)}</b> ${tgt(x.vol,x.vM,x.vT,fmtV1)}${p&&p.has?`<div class="tgt2">${vs(x.vol,p.vol)}</div>`:""}</dd>
+        <dt>Revenue</dt><dd><b class="ach">${fmtC(x.rev)}</b> ${tgt(x.rev,x.rM,x.rT,fmtC)}${p&&p.has?`<div class="tgt2">${vs(x.rev,p.rev,1)}</div>`:""}</dd>
+        <dt>Conversion to INP</dt><dd><b class="ach">${pctTxt(x.convR)}</b> <span class="of">${fmt(x.conv)} of ${fmt(x.vol)}</span></dd>
+        <dt>Cancelled</dt><dd><b class="ach" style="color:${(x.canR||0)>0.2?"var(--red)":"inherit"}">${pctTxt(x.canR)}</b> <span class="of">${fmt(x.can)} cancelled</span></dd>
+      </dl></div>`; };
+  const sv=`<div class="sec"><h2>Services · ${monthLabel(D.m)}${D.run?" · month to date":""}</h2><p>Cancelled % = cancelled ÷ (done + cancelled) · conversion = admitted to INP ÷ done</p></div>
+    ${D.hasSvc?`<div class="bus dig3">${DIG_SV.map(card).join("")}</div>`:`<div class="panel empty">No numbers yet for ${monthLabel(D.m)} in the Digital_Services tab. Fill Volume, Revenue, Converted_INP and Cancelled for each city and service.</div>`}`;
+  // 2 · INP
+  const b=D.b, pb=P&&P.b;
+  const inp=`<div class="sec"><h2>INP · ${monthLabel(D.m)}</h2><p>Digital-Pure admissions, their revenue, case mix, length of stay and charge per case</p></div>
+    <div class="kcards k3">
+      <div class="panel kcard"><span>INP volume</span><b class="num">${b?fmt(b.INP_Vol_Actual):"—"}</b><small>${b?`/ ${fmtV1(b.INP_Vol_Target)} MTD ${chip(ratio(b.INP_Vol_Actual,b.INP_Vol_Target))} · Target ${fmt(b.Full_INP_Vol_Target)}`:"no BU_Channel row"}${pb?`<br>${vs(b.INP_Vol_Actual,pb.INP_Vol_Actual)}`:""}</small></div>
+      <div class="panel kcard"><span>INP revenue</span><b class="num">${b?fmtC(b.INP_Rev_Actual):"—"}</b><small>${b?`/ ${fmtC(b.INP_Rev_Target)} MTD ${chip(ratio(b.INP_Rev_Actual,b.INP_Rev_Target))} · Target ${fmtC(b.Full_INP_Rev_Target)}`:""}${pb?`<br>${vs(b.INP_Rev_Actual,pb.INP_Rev_Actual,1)}`:""}</small></div>
+      <div class="panel kcard"><span>Charge per case</span><b class="num">${D.t.n?fmtC(D.t.cpc):"—"}</b><small>${D.t.n?`${pctTxt(D.t.p)} of the MTD target × grade target ${fmtC(D.t.gT)} · ${D.t.n} cases`:"no Digital cases in Ops_Cases"}${P&&P.t.n?`<br>${vs(D.t.cpc,P.t.cpc,1)}`:""}</small></div>
+      <div class="panel kcard"><span>Length of stay</span><b class="num">${D.t.los!=null?D.t.los.toFixed(1)+" days":"—"}</b><small>${D.t.lc?`per case · LOS target ${D.t.losT!=null?D.t.losT.toFixed(1):"—"} days · ${fmt(D.t.la)} patient-days of ${fmt(D.t.lm)} MTD ${chip(ratio(D.t.la,D.t.lm))}`:""}</small></div>
+      <div class="panel kcard"><span>Cases</span><b class="num">${fmt(D.t.n)}</b><small>${fmt(D.t.nw)} new · ${fmt(D.t.n-D.t.nw)} old</small></div>
+      <div class="panel kcard"><span>Charges</span><b class="num">${fmtC(D.t.A)}</b><small>/ ${fmtC(D.t.M)} MTD ${chip(D.t.p)}</small></div>
+    </div>`;
+  const mx=Math.max(1,...D.grades.map(g=>g.n));
+  const mix=D.grades.length?`<h3 class="tbl-title">Case mix by grade</h3><div class="panel tbl-wrap"><table><thead><tr><th>Grade</th><th>Cases</th><th>Share</th><th>Grade target / case<div class="tgt2">new cases</div></th><th>Charge / case</th><th>Achieved</th><th>LOS / case</th></tr></thead><tbody>
+    ${D.grades.map(g=>`<tr><td class="l name">${esc(g.k)}</td><td class="barcell"><b class="ach num">${g.n}</b> <span class="of">${g.nw} new</span><div class="mbar" style="max-width:140px"><i style="width:${g.n/mx*100}%;background:var(--navy)"></i></div></td>
+      <td class="num">${pctTxt(D.t.n?g.n/D.t.n:null)}</td><td class="num">${fmtC(g.gT)}</td><td class="num"><b class="ach">${fmtC(g.cpc)}</b></td><td>${chip(g.p)}</td><td class="num">${g.los!=null?g.los.toFixed(1):"—"}</td></tr>`).join("")}
+    <tr class="total"><td class="l">Total</td><td class="num">${D.t.n}</td><td class="num">100%</td><td class="num">${fmtC(D.t.gT)}</td><td class="num">${fmtC(D.t.cpc)}</td><td>${chip(D.t.p)}</td><td class="num">${D.t.los!=null?D.t.los.toFixed(1):"—"}</td></tr></tbody></table></div>`:"";
+  // 3 · month by month
+  const last=ms.slice(-6), R=last.map(m=>digData(m,city));
+  const line=(lab,f)=>`<tr><td class="l name">${lab}</td>${R.map(x=>`<td class="num">${f(x)}</td>`).join("")}</tr>`;
+  const sOr=(x,k,f)=>x.S[k].has?f(x.S[k]):'<span class="of">—</span>';
+  const trend=`<div class="sec"><h2>Month by month</h2><p>${city==="All"?"Cairo and Alex":esc(city)} · running month as reported so far</p></div><div class="panel tbl-wrap keep"><table class="grid"><thead><tr><th></th>${last.map(m=>`<th>${mShort(m)}</th>`).join("")}</tr></thead><tbody>
+    ${DIG_SV.map(([k,l])=>line(`${l} volume`,x=>sOr(x,k,s=>fmt(s.vol)))).join("")}
+    ${DIG_SV.map(([k,l])=>line(`${l} revenue`,x=>sOr(x,k,s=>fmtC(s.rev)))).join("")}
+    ${DIG_SV.map(([k,l])=>line(`${l} conversion`,x=>sOr(x,k,s=>pctTxt(s.convR)))).join("")}
+    ${DIG_SV.map(([k,l])=>line(`${l} cancelled`,x=>sOr(x,k,s=>pctTxt(s.canR)))).join("")}
+    ${line("INP volume",x=>x.b?fmt(x.b.INP_Vol_Actual):"—")}${line("INP revenue",x=>x.b?fmtC(x.b.INP_Rev_Actual):"—")}
+    ${line("Charge per case",x=>x.t.n?fmtC(x.t.cpc):"—")}${line("LOS per case (days)",x=>x.t.los!=null?x.t.los.toFixed(1):"—")}${line("Cases (new)",x=>x.t.n?`${x.t.n} (${x.t.nw})`:"—")}
+    </tbody></table></div>`;
+  PDF_ACTIONS.digPdf=()=>makePdf({title:"Digital dashboard",sub:`${monthLabel(D.m)}${D.run?" · month to date":""} · ${city==="All"?"Cairo and Alex":city}`,
+    kpis:[["INP volume",b?fmt(b.INP_Vol_Actual):"—"],["INP revenue",b?fmtC(b.INP_Rev_Actual):"—"],["Charge per case",fmtC(D.t.cpc)],["LOS per case",D.t.los!=null?D.t.los.toFixed(1)+" d":"—"]],
+    sections:[{h:"Services",html:pdfTable(["Service","Volume","MTD target","Revenue","MTD target","Conversion","Cancelled"],DIG_SV.map(([k,l])=>{const x=D.S[k]; return [l,fmt(x.vol),x.vT?fmtV1(x.vM):"—",fmtC(x.rev),x.rT?fmtC(x.rM):"—",pctTxt(x.convR),`${pctTxt(x.canR)} (${fmt(x.can)})`];}))},
+      ...(D.grades.length?[{h:"Case mix by grade",html:pdfTable(["Grade","Cases","New","Share","Grade target / case","Charge / case","Achieved","LOS / case"],D.grades.map(g=>[esc(g.k),g.n,g.nw,pctTxt(g.n/D.t.n),fmtC(g.gT),fmtC(g.cpc),pctTxt(g.p),g.los!=null?g.los.toFixed(1):"—"]))}]:[])]});
+  return `<div class="drepbar"><span>Digital-Pure · ${city==="All"?"Cairo and Alex":esc(city)}</span>${pdfBtn("digPdf","PDF")}</div>`+sv+inp+mix+trend;
 }
 
 /* ---------- Overview ---------- */
@@ -4802,6 +5109,7 @@ document.addEventListener("click", e=>{
   if (pdf){ e.preventDefault(); const a=pdf.dataset.pdf; if (a==="salesTeam") salesPdfTeam(); else if (a.startsWith("salesOne:")) salesPdfOne(a.slice(9)); else if (PDF_ACTIONS[a]) PDF_ACTIONS[a](); return; }
   if (e.target.closest("[data-go-ops-ch]")){ state.chm=opsMonths().includes(state.to)?state.to:null; state.chSel=state.bu!=="All"?state.bu:null; goPage("ops_ch"); return; }
   const stm = e.target.closest("[data-stm]"); if (stm){ state.iafrom=state.iato=stm.dataset.stm; renderChrome(); render(); return; }
+  const oprep = e.target.closest("[data-oprep]"); if (oprep){ oprep.dataset.oprep==="pdf" ? oprepPdf() : oprepXlsx(); return; }
   const drep = e.target.closest("[data-drep]"); if (drep){ drep.dataset.drep==="pdf" ? drepPdf() : drepXlsx(); return; }
   if (e.target.closest("[data-dxclear]")){ state.oqDx=null; render(); return; }
   const dxr = e.target.closest("[data-dx]"); if (dxr){ const term=DX_TERMS.find(([n])=>n===dxr.dataset.dx); state.oqDx=dxr.dataset.dx; state.oq=""; render(); setTimeout(()=>document.getElementById("roster")?.scrollIntoView({behavior:"smooth"}),50); return; }
