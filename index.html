@@ -1572,7 +1572,7 @@ function leadBase(){
     (state.lin==="All"||l.intake===state.lin) && (!state.lclean || !l.nonLead));
 }
 function outCounts(rows){ const o={total:rows.length}; OUTCOMES.forEach(k=>o[k]=0); rows.forEach(l=>o[l.outcome]++); 
-  const done = rows.filter(l=>l.outcome==="Done"); o.svcDone=done.length; o.dirInp=done.filter(l=>l.isINP).length; o.convSvc=done.filter(l=>!l.isINP&&l.converted).length; o.conv=o.dirInp+o.convSvc; return o; }
+  const done = rows.filter(l=>l.outcome==="Done"); o.svcDone=done.length; o.dirInp=done.filter(l=>l.isINP).length; o.convSvc=done.filter(l=>!l.isINP&&l.converted).length; o.conv=o.convSvc; return o; }
 function stack(o){
   const t=o.total||1;
   return `<div class="mix out" title="${OUTCOMES.filter(k=>o[k]).map(k=>`${OUT_LABEL[k]} ${o[k]}`).join(" · ")}">${OUTCOMES.map(k=>o[k]?`<i style="width:${o[k]/t*100}%;background:${OUT_COLOR[k]}"></i>`:"").join("")}</div>`;
@@ -1598,7 +1598,7 @@ function leadsPage(){
 
   // Funnel
   const st = [["Leads received",o.total,""],["Reached operation",reached,`${fmt(o.total-reached)} lost at hotline (Rama ${o.Rama}${o.Closed?`, Closed ${o.Closed}`:""}${o.Open?`, no status ${o.Open}`:""})`],
-    ["Service done",o.Done,`${fmt(o.Cancel)} cancelled after operation`],["Converted to INP",o.conv,`of ${fmt(o.svcDone)} done · ${fmt(o.dirInp)} direct INP + ${fmt(o.convSvc)} after a service`]];
+    ["Service done",o.Done,`${fmt(o.Cancel)} cancelled after operation`],["Converted to INP",o.conv,`of ${fmt(o.svcDone)} done · actually booked as INP`]];
   const funnel = `<div class="panel funnel" id="leadFunnel">${st.map(([l,v,note],i)=>`<div class="fs">
       <div class="fl"><b>${l}</b><span class="num">${fmt(v)}</span></div>
       <div class="fb"><i style="width:${Math.max(o.total?v/o.total*100:0,.6)}%;opacity:${1-i*.17}"></i></div>
@@ -1653,7 +1653,7 @@ function leadsPage(){
 
   // Services
   const svc = [...groupBy(rows,"service")].map(([s,r])=>({s,...outCounts(r),inp:r.some(l=>l.isINP)})).sort((a,b)=>b.total-a.total);
-  const svcTable = `<div class="sec"><h2>Services requested</h2><p>Conversion = done requests that ended in INP: INP admission requests, plus services followed by an INP admission for the same mobile within ${LEADS_CFG.conversionWindowDays} days</p></div>
+  const svcTable = `<div class="sec"><h2>Services requested</h2><p>Conversion = done requests actually booked as INP (an INP admission for the same mobile within ${LEADS_CFG.conversionWindowDays} days), out of all done</p></div>
     <div class="panel tbl-wrap"><table><thead><tr><th>Service</th><th>Leads</th><th>Outcome mix</th><th>Done</th><th>Cancel</th><th>Rama</th><th>Converted to INP</th></tr></thead><tbody>
     ${svc.map(x=>`<tr class="click" data-lset="lservice" data-v="${esc(x.s)}"><td class="l name">${esc(x.s)}</td><td class="num">${fmt(x.total)}</td><td>${stack(x)}</td>
       <td class="num">${fmt(x.Done)} <span class="of">${share(x.Done,x.total)}</span></td><td class="num">${fmt(x.Cancel)}</td><td class="num">${fmt(x.Rama+x.Closed)}</td>
@@ -1670,7 +1670,7 @@ function leadsPage(){
   let list = rows;
   if (state.lservice!=="All") list = list.filter(l=>l.service===state.lservice);
   if (state.lreason){ list = list.filter(l=>l.reason===state.lreason && (state.lgrp==="pre" ? (l.outcome==="Rama"||l.outcome==="Closed") : l.outcome==="Cancel")); }
-  if (state.lout!=="All") list = list.filter(l=> state.lout==="INP" ? (l.converted||(l.isINP&&l.outcome==="Done")) : l.outcome===state.lout);
+  if (state.lout!=="All") list = list.filter(l=> state.lout==="INP" ? (l.converted) : l.outcome===state.lout);
   const q = state.lq.trim().toLowerCase();
   if (q) list = list.filter(l=>(l.name+" "+l.mobile+" "+l.area+" "+l.details).toLowerCase().includes(q));
   list = [...list].sort((a,b)=>(b.date||0)-(a.date||0));
@@ -1683,7 +1683,7 @@ function leadsPage(){
     <div class="panel tbl-wrap"><table class="leads"><thead><tr><th>Date</th><th>Patient</th><th>Mobile</th><th>BU</th><th>Channel</th><th>Service</th><th>Doctor</th><th>Status</th><th>Reason</th><th>INP</th></tr></thead><tbody>
     ${shown.map(l=>`<tr><td class="l num">${l.date?dShort(l.date):"—"}</td><td class="l" dir="auto">${esc(l.name||"—")}</td><td class="l num">${esc(l.mobile)}</td><td class="l">${esc(l.bu)}</td>
       <td class="l">${esc(l.channel)}${l.intake!=="Hotline"?`<span class="tag">${esc(l.intake)}</span>`:""}</td><td class="l" title="${esc(l.details)}">${esc(l.service)}</td><td class="l">${esc(l.doctor)}</td>
-      <td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted||(l.isINP&&l.outcome==="Done")?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}
+      <td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}
     </tbody></table></div>${list.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn more" data-more>Show ${Math.min(100,list.length-shown.length)} more</button></div>`:""}`;
 
   return kpis + fcLeads(rows) + `<div class="sec"><h2>Lead journey</h2><p>Rama = stopped at the hotline · Cancel = cancelled after reaching operation</p></div>` +
@@ -2593,7 +2593,7 @@ function iaFunnel(){
   const cDone=pearson(rows.map(r=>r.o.Done),rows.map(r=>r.rev)), cInp=pearson(rows.map(r=>r.leadInp),rows.map(r=>r.inp)), cLeads=pearson(rows.map(r=>r.o.total),rows.map(r=>r.rev));
   const T=`<div class="panel tbl-wrap"><table><thead><tr><th>Month</th><th>Leads</th><th>Done</th><th>Lost at hotline</th><th>INP from leads</th><th>INP admissions (all)</th><th>Revenue</th><th>Revenue per done lead</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td class="l name">${monthLabel(r.m)}${leadPartial(r.m)?"*":""}</td><td class="num"><b class="ach">${fmt(r.o.total)}</b></td><td class="num">${fmt(r.o.Done)} <span class="of">${pctTxt(r.o.total?r.o.Done/r.o.total:null)}</span></td>
-      <td class="num">${fmt(r.o.Rama+r.o.Closed)}</td><td class="num">${fmt(r.leadInp)}<div class="tgt2">${r.dirInp} direct · ${r.o.conv} after a service</div></td><td class="num">${fmt(r.inp)}</td><td class="num"><b class="ach">${fmtC(r.rev)}</b></td><td class="num">${fmtC(r.perDone)}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="num">${fmt(r.o.Rama+r.o.Closed)}</td><td class="num">${fmt(r.leadInp)}</td><td class="num">${fmt(r.inp)}</td><td class="num"><b class="ach">${fmtC(r.rev)}</b></td><td class="num">${fmtC(r.perDone)}</td></tr>`).join("")}</tbody></table></div>`;
   const links=`<div class="lvcards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     <div class="panel lvcard"><header><b>Leads received → revenue</b></header>${corrChip(cLeads)}<p class="note">${cLeads&&Math.abs(cLeads.r)>=0.4?`Each extra lead ≈ ${fmtC(Math.abs(cLeads.slope))} ${cLeads.r>0?"more":"less"} revenue.`:"More leads did not translate clearly into more revenue."}</p></div>
     <div class="panel lvcard"><header><b>Leads done → revenue</b></header>${corrChip(cDone)}<p class="note">${cDone&&Math.abs(cDone.r)>=0.4?`Each extra done lead ≈ ${fmtC(Math.abs(cDone.slope))} ${cDone.r>0?"more":"less"} revenue.`:"Done leads and revenue did not move together clearly."}</p></div>
@@ -4158,10 +4158,10 @@ function leadsDay(){
   const list=[...L].sort((a,b)=>OUTCOMES.indexOf(a.outcome)-OUTCOMES.indexOf(b.outcome));
   const tbl=`<div class="panel tbl-wrap"><table class="leads"><thead><tr><th>#</th><th>Patient</th><th>Mobile</th><th>Came through</th><th>BU</th><th>Area</th><th>Channel</th><th>Service</th><th>Details</th><th>Type</th><th>Doctor</th><th>Status</th><th>Reason</th><th>INP</th></tr></thead><tbody>
     ${list.map((l,k)=>`<tr><td class="l num">${k+1}</td><td class="l" dir="auto">${esc(l.name||"—")}</td><td class="l num">${esc(l.mobile)}</td><td class="l">${esc(l.intake)}</td><td class="l">${esc(l.bu)}</td><td class="l" dir="auto">${esc(l.area||"")}</td><td class="l">${esc(l.channel)}</td><td class="l">${esc(l.service)}</td>
-      <td class="l" dir="auto" style="max-width:260px;white-space:normal">${esc(l.details||"")}</td><td class="l">${esc(l.type)}</td><td class="l">${esc(l.doctor)}</td><td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted||(l.isINP&&l.outcome==="Done")?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="l" dir="auto" style="max-width:260px;white-space:normal">${esc(l.details||"")}</td><td class="l">${esc(l.type)}</td><td class="l">${esc(l.doctor)}</td><td class="l"><span class="ost" style="--c:${OUT_COLOR[l.outcome]}">${OUT_LABEL[l.outcome]}</span></td><td class="l">${esc(l.reason)}</td><td class="l">${l.converted?'<span class="chip green">INP</span>':""}</td></tr>`).join("")}</tbody></table></div>`;
   PDF_ACTIONS.ldayPdf=()=>makePdf({title:"Leads · day report",sub:`${D.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${state.lbu!=="All"?" · "+state.lbu:""}${state.lin!=="All"?" · "+state.lin:""}`,landscape:true,
     kpis:[["Leads",fmt(o.total)],["Done",`${fmt(o.Done)} (${pctTxt(o.total?o.Done/o.total:null)})`],["Converted to INP",fmt(inp)],["Rama",fmt(o.Rama)],["Cancel",fmt(o.Cancel)],["Closed / no status",fmt(o.Closed+o.Open)]],
-    sections:[{h:"Every lead of the day",html:pdfTable(["#","Patient","Mobile","Came through","BU","Channel","Service","Type","Doctor","Status","Reason","INP"],list.map((l,k)=>[k+1,`<span dir="auto">${esc(l.name||"—")}</span>`,esc(l.mobile),l.intake,esc(l.bu),esc(l.channel),esc(l.service),l.type,esc(l.doctor),OUT_LABEL[l.outcome],esc(l.reason),l.converted||(l.isINP&&l.outcome==="Done")?"INP":""]))}]});
+    sections:[{h:"Every lead of the day",html:pdfTable(["#","Patient","Mobile","Came through","BU","Channel","Service","Type","Doctor","Status","Reason","INP"],list.map((l,k)=>[k+1,`<span dir="auto">${esc(l.name||"—")}</span>`,esc(l.mobile),l.intake,esc(l.bu),esc(l.channel),esc(l.service),l.type,esc(l.doctor),OUT_LABEL[l.outcome],esc(l.reason),l.converted?"INP":""]))}]});
   return nav+kp+`<div class="sec"><h2>Where the day's leads came from</h2></div><div class="two">${bars("Came through","intake")}${bars("Sales channel","channel")}</div>
     <div class="two" style="margin-top:12px">${bars("Business unit","bu")}${bars("Service requested","service")}</div>
     <div class="two" style="margin-top:12px">${bars("Triaging doctor","doctor")}${reasons}</div>
